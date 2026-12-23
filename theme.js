@@ -111,7 +111,7 @@ function apiTable() {
   const row = (n, f, free) => `<tr class="border-t border-light-outline-variant"><td class="py-gutter-xs pr-gutter-md">${n}</td><td class="py-gutter-xs font-label ${apiOn(f) || (!cfg().key && false) ? 'text-light-primary' : ''}">${pf('apiMode') === 'mati' || !cfg().key ? 'Gratis (salin prompt)' : (apiOn(f) ? 'Pakai API' : 'Gratis (salin prompt)')}</td><td class="py-gutter-xs text-light-on-surface-variant">${free}</td></tr>`;
   return `<table class="w-full text-left font-body text-body-md"><tbody>
     ${row('Penilaian Writing', 'eval', 'Wajib butuh AI')}${row('Examiner dan penilaian Speaking', 'eval', 'Wajib butuh AI')}
-    ${row('Penjelasan soal Listening dan Reading', 'explain', 'Kunci sudah ada tanpa AI')}${row('Tanya Claude di Belajar IELTS', 'learn', 'Materi sudah tertulis')}
+    ${row('Penjelasan soal Listening dan Reading', 'explain', 'Kunci sudah ada tanpa AI')}${row('Tanya Claude di Belajar', 'learn', 'Materi sudah tertulis')}
     <tr class="border-t border-light-outline-variant"><td class="py-gutter-xs pr-gutter-md">Nilai Listening dan Reading, band, statistik</td><td class="py-gutter-xs">Tanpa API</td><td class="py-gutter-xs text-light-on-surface-variant">Dihitung otomatis di komputer</td></tr></tbody></table>`;
 }
 function settings() {
@@ -135,8 +135,8 @@ function settings() {
       row('Nilai Writing dan Speaking otomatis begitu tes selesai', SEG('autoEval', [['1', 'Otomatis'], ['0', 'Tunggu klik']], pf('autoEval')), 'Hanya jalan bila API key diisi. Satu hasil dinilai sekali saja.') +
       row('Model hemat untuk percakapan (examiner Speaking, tanya Belajar)', `<input type="text" id="ml" value="${esc(pf('modelLight'))}" class="${field}">`, 'Kosongkan untuk memakai model utama di bawah. Penilaian Writing tetap memakai model utama.') +
       `<div class="flex flex-wrap items-center gap-gutter-md font-body text-body-md text-light-on-surface-variant"><span>Pemakaian tercatat: <b id="uc">${u.calls || 0}</b> panggilan, ${(u.inp || 0).toLocaleString('id-ID')} token masuk, ${(u.out || 0).toLocaleString('id-ID')} token keluar${u.since ? ' sejak ' + fmtDT(u.since) : ''}.</span>${icb('undo', 'Nol-kan', 'usageReset()')}</div>`)}
-    ${sec('API key dan audio', 'Key disimpan di browser komputer ini saja. Jangan bagikan file simulator ini setelah key diisi. Biaya API ditagih terpisah dari langganan Claude, sesuai jumlah teks yang dikirim dan diterima. Penilaian Writing dan percakapan Speaking memakai kredit paling banyak. Pasang batas pengeluaran bulanan (spend limit) di console.anthropic.com, menu Settings, bagian Limits, dan isi kredit secukupnya.',
-      row('API key Anthropic', `<input type="password" id="k" value="${esc(c.key)}" placeholder="sk-ant-..." class="${field}">`) +
+    ${sec('API key dan audio', 'Key hanya disimpan selama tab ini terbuka, lalu hilang saat tab ditutup, jadi isi ulang tiap kali memakai. Di versi online (alamat github.io), sebaiknya jangan isi key milik Anda; unduh salinan ke komputer dan jalankan dari sana. Biaya API ditagih terpisah dari langganan Claude, sesuai jumlah teks yang dikirim dan diterima. Penilaian Writing dan percakapan Speaking memakai kredit paling banyak. Pasang batas pengeluaran bulanan (spend limit) di console.anthropic.com, menu Settings, bagian Limits, dan isi kredit secukupnya.',
+      row('API key Anthropic', /\.github\.io$/i.test(location.hostname) ? `<input type="password" id="k" value="" disabled placeholder="Dinonaktifkan di versi web publik" class="${field}">` : `<input type="password" id="k" value="${esc(c.key)}" placeholder="sk-ant-..." class="${field}">`, /\.github\.io$/i.test(location.hostname) ? 'Fitur AI tidak tersedia di versi github.io demi keamanan kunci Anda. Unduh repo ini dan buka index.html di komputer untuk memakainya.' : '') +
       row('Model utama', `<input type="text" id="m" value="${esc(c.model)}" class="${field}">`) +
       row('Folder induk audio (diakhiri garis miring)', `<div class="relative flex items-center"><span class="absolute left-3 text-light-on-surface-variant pointer-events-none">${icon('folder_open')}</span><input type="text" id="ab" value="${esc(c.audioRoot)}" class="${field} pl-10"></div>`, 'Alamat folder induk file audio Anda.'))}
     ${sec('Data', 'Riwayat tes disimpan di browser ini. Untuk memindah ke komputer lain, pakai Ekspor dan Impor di menu Statistik.',
@@ -144,7 +144,8 @@ function settings() {
     <div class="flex flex-wrap items-center gap-gutter-sm">${icb('save', 'Simpan pengaturan', 'saveSettings()', 'ic-btn-primary')}<span class="font-body text-label-sm text-light-on-surface-variant">Pilihan tema dan sakelar tersimpan langsung; tombol ini untuk isian teks (key, model, folder, nama).</span></div></div>`);
 }
 function saveSettings() {
-  store.set('ieltsKey', document.getElementById('k').value.trim());
+  try { const kv = document.getElementById('k').value.trim(); if (kv) sessionStorage.setItem('ieltsKey', kv); else sessionStorage.removeItem('ieltsKey'); } catch (_) {}
+  store.del('ieltsKey');
   store.set('ieltsModel', document.getElementById('m').value.trim() || 'claude-sonnet-5-5');
   const ab = document.getElementById('ab').value.trim(); if (ab) store.set('ieltsAudioRoot', ab); else store.del('ieltsAudioRoot');
   PREF.set('modelLight', document.getElementById('ml').value.trim());

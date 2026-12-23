@@ -41,13 +41,13 @@ body.exam-mode #app { max-width: none !important; padding: 0 !important; margin:
 .ex-c.mk, .ex-c.am { background: #7e1a8c; color: #fff; }
 .ex-c.am::after { content: ''; position: absolute; top: 0; right: 0; width: 13px; height: 13px; border-radius: 50%; background: #f59e0b; border: 2px solid #fff; }
 .ex-c.cur { outline: 2px solid #1f2937; outline-offset: 2px; }
-.ex-legend { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; font-size: 15px; color: #4b5563; }
+.ex-legend { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; font-size: 15px; color: #374151; }
 .ex-legend div { display: flex; align-items: center; gap: 12px; }
 .ex-dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; position: relative; flex: none; }
 .ex-dot.am::after { content: ''; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; border: 1px solid #fff; }
 .ex-prof { margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 12px; }
 .ex-avatar { width: 40px; height: 40px; border-radius: 50%; background: #ede9fe; color: #5b21b6; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
-.ex-prof b { display: block; font-size: 15px; } .ex-prof small { color: #6b7280; font-size: 12px; }
+.ex-prof b { display: block; font-size: 15px; } .ex-prof small { color: #4b5563; font-size: 12px; }
 .ex-quit { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 8px 16px; cursor: pointer; font-size: 14px; margin-top: 8px; }
 #ex-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 #ex-top { min-height: 72px; border-bottom: 1px solid #e5e7eb; padding: 10px 36px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -68,14 +68,14 @@ body.exam-mode #app { max-width: none !important; padding: 0 !important; margin:
 .ex-q { font-size: 22px; font-weight: 700; margin-bottom: 14px; }
 .ex-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; border: 1.5px solid #d1d5db; border-radius: 8px; padding: 6px 8px 6px 12px; }
 .ex-row.cur { border-color: #0B3D6B; box-shadow: 0 0 0 3px #dbeafe; }
-.ex-n { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; color: #6b7280; }
+.ex-n { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; color: #4b5563; }
 .ex-row input { flex: 1; border: 0 !important; outline: 0 !important; box-shadow: none !important; font-size: 16px; background: transparent !important; padding: 6px; min-width: 0; }
 .ex-bm { border: 0; background: #f3f4f6; border-radius: 50%; width: 34px; height: 34px; flex: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .ex-bm svg { width: 18px; height: 18px; stroke: #374151; fill: none; stroke-width: 2; }
 .ex-bm.on { background: #7e1a8c; } .ex-bm.on svg { stroke: #fff; fill: #fff; }
 .ex-right textarea { width: 100%; border: 1.5px solid #0B3D6B; border-radius: 8px; padding: 14px; font-size: 16px; line-height: 1.6; font-family: inherit; resize: vertical; }
 #ex-bottom { min-height: 70px; border-top: 1px solid #e5e7eb; padding: 10px 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-#ex-hint { color: #6b7280; font-size: 14px; flex: 1; min-width: 200px; }
+#ex-hint { color: #4b5563; font-size: 14px; flex: 1; min-width: 200px; }
 .ex-nav { border: 1.5px solid #0B3D6B; color: #0B3D6B; background: #fff; border-radius: 999px; padding: 10px 22px; font-size: 15px; font-family: inherit; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; margin-left: 10px; }
 .ex-nav svg { width: 18px; height: 18px; fill: currentColor; }
 .ex-chat { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; padding: 20px 36px; }
@@ -155,7 +155,7 @@ function exFrame(o) {
         <div class="ex-spacer"></div>
         <button type="button" class="ex-pill" onclick="toggleMusicPanel()">${ic('music_note')}<span>Musik</span></button>
         <span class="ex-pill ex-timer" id="timerpill">${ic('schedule')}<span id="timer">${mmss(o.minutes * 60)}</span></span>
-        <button type="button" class="ex-end" onclick="exEnd()">End Test</button>
+        <button type="button" class="ex-end" onclick="exEnd()">Akhiri tes</button>
       </div>
       <div id="ex-body">${o.bodyHTML}</div>
       <div id="ex-bottom"><span id="ex-hint">${o.hint || ''}</span>${o.noNav ? '' : `<div><button type="button" class="ex-nav" onclick="exStep(-1)">${ic('arrow_back')}<span>Sebelumnya</span></button><button type="button" class="ex-nav" onclick="exStep(1)"><span>Berikutnya</span>${ic('arrow_forward')}</button></div>`}</div>
@@ -222,7 +222,7 @@ function exStartLR(t, kind) {
   const g = n => groupOf(t, n);
   const row = n => { const gg = g(n); const other = gg ? (gg[1] - gg[0] > 1 ? gg[0] + '-' + gg[1] : (gg[0] === n ? gg[1] : gg[0])) : 0;
     return `<div class="ex-row" id="exrow-${n}" data-n="${n}"><span class="ex-n">${n}</span><input type="text" name="a${n}" autocomplete="off" spellcheck="false" placeholder="${gg ? 'urutan bebas dg no ' + other : 'Jawaban'}" onfocus="exGo(${n},true)" oninput="exTouch(${n})"><button type="button" class="ex-bm" title="Tandai untuk ditinjau" onclick="exMark(${n})">${SVG_BM}</button></div>`; };
-  const right = secs.map((s, i) => { let h = ''; for (let n = s.q[0]; n <= s.q[1]; n++) h += row(n); return `<div data-rsec="${i}" style="display:none"><div class="ex-q">${esc(s.label)} <span style="font-weight:400;font-size:14px;color:#6b7280">soal ${s.q[0]}-${s.q[1]}</span></div>${h}</div>`; }).join('');
+  const right = secs.map((s, i) => { let h = ''; for (let n = s.q[0]; n <= s.q[1]; n++) h += row(n); return `<div data-rsec="${i}" style="display:none"><div class="ex-q">${esc(s.label)} <span style="font-weight:400;font-size:14px;color:#4b5563">soal ${s.q[0]}-${s.q[1]}</span></div>${h}</div>`; }).join('');
   const left = L
     ? t.sections.map((s, i) => `<div data-lsec="${i}" style="display:none"><h3>${esc(s.title)}</h3><div style="margin-bottom:14px">${audioHTML(t, i)}</div>${imgs(s.pages)}</div>`).join('')
     : `<div>${imgs(t.pages)}</div>`;
@@ -355,10 +355,10 @@ function startWritingPaper(t) {
   cur = t; const tasks = [t.task1, t.task2];
   const selectHTML = `<select id="exSel" class="ex-sel" onchange="exGo(+this.value + 1)">${tasks.map((k, i) => `<option value="${i}">${esc(k.label)}</option>`).join('')}</select>`;
   const left = tasks.map((k, i) => `<div data-lsec="${i}" style="display:none"><h3>${esc(k.label)}</h3><p style="white-space:pre-wrap;line-height:1.65;margin-bottom:16px">${esc(k.prompt)}</p>${i === 0 && t.pages && t.pages.length ? imgs(t.pages) : ''}</div>`).join('');
-  const right = tasks.map((k, i) => `<div data-rsec="${i}" style="display:none"><div class="ex-q">${esc(k.label)} <span style="font-weight:400;font-size:14px;color:#6b7280">sekitar ${k.minutes} menit, minimal ${k.min} kata</span></div>
+  const right = tasks.map((k, i) => `<div data-rsec="${i}" style="display:none"><div class="ex-q">${esc(k.label)} <span style="font-weight:400;font-size:14px;color:#4b5563">sekitar ${k.minutes} menit, minimal ${k.min} kata</span></div>
     <div class="ex-row" id="exrow-${i + 1}" data-n="${i + 1}" style="display:none"></div>
     <textarea id="exw${i + 1}" rows="${i ? 18 : 14}" placeholder="Tulis jawaban ${esc(k.label)} di sini" spellcheck="true" onfocus="exGo(${i + 1},true)" oninput="exWC(${i + 1})"></textarea>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><button type="button" id="exbm-${i + 1}" class="ex-bm" title="Tandai untuk ditinjau" onclick="exMark(${i + 1})">${SVG_BM}</button><span id="exwc${i + 1}" style="font-variant-numeric:tabular-nums;color:#6b7280">0 kata</span></div></div>`).join('');
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><button type="button" id="exbm-${i + 1}" class="ex-bm" title="Tandai untuk ditinjau" onclick="exMark(${i + 1})">${SVG_BM}</button><span id="exwc${i + 1}" style="font-variant-numeric:tabular-nums;color:#4b5563">0 kata</span></div></div>`).join('');
   exFrame({
     selectHTML, minutes: t.timeMinutes, sideTitle: 'Task', onEnd: exFinishW, hint: 'Task 1 sekitar sepertiga waktu, Task 2 sisanya (bobot Task 2 dua kali lipat).',
     bodyHTML: `<div class="ex-left">${left}</div><div class="ex-right">${right}</div>`,
@@ -427,8 +427,8 @@ function stats(selName) {
   /* grafik */
   const W = 760, Hh = 280, pl = 36, pr = 16, pt = 14, pb = 34; const n = list.length;
   const X = i => n <= 1 ? pl + (W - pl - pr) / 2 : pl + i * (W - pl - pr) / (n - 1), Y = v => pt + (9 - v) * (Hh - pt - pb) / 9;
-  let g = ''; for (let b = 0; b <= 9; b++) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(b)}" y2="${Y(b)}" stroke="#e5e7eb"/><text x="${pl - 8}" y="${Y(b) + 4}" font-size="11" text-anchor="end" fill="#6b7280">${b}</text>`;
-  list.forEach((a, i) => { if (n <= 12 || i % Math.ceil(n / 12) === 0) g += `<text x="${X(i)}" y="${Hh - 12}" font-size="10" text-anchor="middle" fill="#6b7280">${new Date(a.start).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</text>`; });
+  let g = ''; for (let b = 0; b <= 9; b++) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(b)}" y2="${Y(b)}" stroke="#e5e7eb"/><text x="${pl - 8}" y="${Y(b) + 4}" font-size="11" text-anchor="end" fill="#4b5563">${b}</text>`;
+  list.forEach((a, i) => { if (n <= 12 || i % Math.ceil(n / 12) === 0) g += `<text x="${X(i)}" y="${Hh - 12}" font-size="10" text-anchor="middle" fill="#4b5563">${new Date(a.start).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</text>`; });
   ser.forEach(([k]) => { const pts = list.map((a, i) => [X(i), val(a, k)]).filter(p => p[1] != null); if (!pts.length) return;
     g += `<polyline fill="none" stroke="${KCOL[k]}" stroke-width="${k === 'overall' ? 3 : 2}" ${k === 'overall' ? '' : ''} points="${pts.map(p => p[0] + ',' + Y(p[1])).join(' ')}"/>` + pts.map(p => `<circle cx="${p[0]}" cy="${Y(p[1])}" r="3.5" fill="${KCOL[k]}"><title>${k}: ${p[1]}</title></circle>`).join(''); });
   const legend = ser.map(([k, l]) => `<span class="inline-flex items-center gap-gutter-xs font-body text-label-sm"><span style="display:inline-block;width:14px;height:4px;background:${KCOL[k]};border-radius:2px"></span>${l}</span>`).join('');
