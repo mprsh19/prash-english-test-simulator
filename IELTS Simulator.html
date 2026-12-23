@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IELTS Simulator</title>
+  <script>try{var t=localStorage.getItem("pref.theme")||"light",d=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light")}catch(e){}</script>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .logo-ielts { font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif; font-weight: 900; color: #fff; letter-spacing: .04em; }
+    .logo-prash { font-family: Georgia, "Palatino Linotype", "Times New Roman", serif; font-style: italic; font-weight: 700; color: #7DD3FC; letter-spacing: .01em; }
+    .logo-ielts-big { font-size: 56px; line-height: 1; }
+    .logo-prash-big { font-size: 60px; line-height: 1; }
+    .logo-img-head { height: 40px; width: auto; border-radius: 8px; display: block; }
+    .logo-img-big { width: min(560px, 92vw); height: auto; border-radius: 18px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    .lang-btn { width: 34px; height: 24px; padding: 0; border-radius: 4px; overflow: hidden; border: 2px solid transparent; opacity: .55; cursor: pointer; background: none; display: inline-flex; }
+    .lang-btn:hover { opacity: .9; }
+    .lang-btn.on { opacity: 1; border-color: #3b82f6; box-shadow: 0 0 0 1px rgba(59,130,246,.4); }
+    .lang-btn svg { width: 100%; height: 100%; display: block; }
+    @media (max-width: 480px) { .logo-ielts-big { font-size: 38px; } .logo-prash-big { font-size: 42px; } }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-surface-variant selection:text-light-on-surface">
+  <a href="#app" class="skip-link">Lewati ke isi halaman</a>
+  <div class="min-h-screen flex flex-col">
+    <div class="h-1 bg-light-secondary w-full"></div>
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" onclick="landing()" title="Menu utama" class="logo-mark shrink-0 inline-flex items-center"><img src="logo.png" alt="IELTS Prash" class="logo-img-head"></button>
+          <div class="flex flex-col">
+            <h1 id="hdr-title" class="font-headline text-headline-md text-light-on-surface leading-tight">Simulator</h1>
+            <span id="hdr-sub" class="font-body text-label-sm text-light-on-surface-variant">Simulasi tes lengkap, soal diacak dari beberapa set</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-md h-full">
+          <button id="music-toggle" type="button" onclick="toggleMusicPanel()" aria-expanded="false" title="Buka pemutar musik" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="icon text-title-md" id="music-icon" aria-hidden="true"></span>
+            <span id="music-label">Musik</span>
+          </button>
+          <nav class="flex items-center gap-gutter-lg h-full" aria-label="Navigasi utama">
+            <button id="nav-landing" type="button" onclick="landing()" class="inline-flex items-center gap-gutter-xs h-full px-gutter-xs border-b-2 border-light-primary text-light-primary font-label text-label-lg transition-colors duration-state-change ease-state-change"><span>Beranda</span></button>
+            <button id="nav-home" type="button" onclick="home()" class="inline-flex items-center gap-gutter-xs h-full px-gutter-xs border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change"><span>Simulator</span></button>
+            <button id="nav-learn" type="button" onclick="learn()" class="inline-flex items-center gap-gutter-xs h-full px-gutter-xs border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change"><span>Belajar</span></button>
+            <button id="nav-stats" type="button" onclick="stats()" class="inline-flex items-center gap-gutter-xs h-full px-gutter-xs border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change"><span>Statistik</span></button>
+            <button id="nav-about" type="button" onclick="about()" class="inline-flex items-center gap-gutter-xs h-full px-gutter-xs border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change"><span>Tentang</span></button>
+            <button id="nav-settings" type="button" onclick="settings()" class="inline-flex items-center gap-gutter-xs h-full px-gutter-xs border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+              <span>Pengaturan</span>
+              <span id="api-status-dot" class="inline-block w-2 h-2 rounded-full bg-success" hidden title="API key tersimpan"></span>
+            </button>
+          </nav>
+          <div class="flex items-center gap-gutter-xs" id="lang-switch" role="group" aria-label="Language">
+            <button type="button" id="lang-id" class="lang-btn" onclick="setLang('id')" title="Bahasa Indonesia" aria-label="Bahasa Indonesia"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" y="0" fill="#e70011"/><rect width="3" height="1" y="1" fill="#fff"/><rect width="3" height="2" fill="none" stroke="#999" stroke-width=".03"/></svg></button>
+            <button type="button" id="lang-en" class="lang-btn" onclick="setLang('en')" title="English (UK)" aria-label="English (UK)"><svg viewBox="0 0 60 30" preserveAspectRatio="none"><clipPath id="ukc"><rect width="60" height="30"/></clipPath><g clip-path="url(#ukc)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30 M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30 M60,0 0,30" stroke="#C8102E" stroke-width="3" clip-path="url(#ukc)"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></g></svg></button>
+          </div>
+          <button type="button" id="theme-quick" onclick="quickTheme()" class="ic-btn" data-tip="Ganti tema terang atau gelap" data-tip-pos="bottom-left" aria-label="Ganti tema terang atau gelap"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app" tabindex="-1" class="flex-1 w-full max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg"></main>
+
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low mt-gutter-xl">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <span class="font-body text-label-sm text-light-on-surface-variant">dibuat oleh : M.Prash</span>
+        <span class="flex items-center gap-gutter-sm" id="contact-icons"><span class="font-body text-label-sm text-light-on-surface-variant">contact:</span>
+          <a href="https://www.linkedin.com/in/muhammad-prasha-risfi-silitonga-518100128/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" class="contact-ic text-light-on-surface-variant hover:text-light-primary">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16"/><path d="M8 7.6v.01"/><path d="M12 16v-5.5"/><path d="M12 13c0-1.7 1-2.6 2.4-2.6S16.8 11.300 16.8 13V16"/></svg>
+          </a>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+
+  <aside id="music-panel" hidden class="fixed right-4 top-20 z-40 w-80 max-w-[calc(100vw-2rem)] bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-lg p-gutter-md flex flex-col gap-gutter-md" aria-label="Pemutar musik">
+    <div class="flex items-center justify-between"><h2 class="font-title text-title-lg">Musik</h2>
+      <button type="button" onclick="toggleMusicPanel()" class="ic-btn" data-tip="Tutup" data-tip-pos="bottom-left" aria-label="Tutup"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg></button></div>
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-label text-label-md text-light-on-surface-variant">Musik latar santai (tanpa internet)</span>
+      <button id="bgm-toggle" type="button" onclick="toggleBgm()" aria-pressed="false" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border font-label text-label-md">
+        <span id="bgm-icon" class="icon text-title-md" aria-hidden="true"></span><span id="bgm-label">BGM: Mati</span></button>
+    </div>
+    <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md">
+      <span class="font-label text-label-md text-light-on-surface-variant">Spotify (butuh internet)</span>
+      <select id="sp-preset" onchange="spPreset(this.value)" class="rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-md">
+        <option value="">Pilih playlist cepat</option>
+        <option value="playlist/37i9dQZF1DX4sWSpwq3LiO">Peaceful Piano</option>
+        <option value="playlist/37i9dQZF1DWZeKCadgRdKQ">Deep Focus</option>
+        <option value="playlist/37i9dQZF1DWWQRwui0ExPn">Lofi Beats</option>
+      </select>
+      <div class="flex gap-gutter-xs"><input id="sp-url" type="text" placeholder="Tempel link playlist/album/lagu Spotify" class="flex-1 min-w-0 rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-md">
+        <button type="button" onclick="spLoad()" class="ic-btn ic-btn-box ic-btn-primary" data-tip="Muat" aria-label="Muat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z"/></svg></button></div>
+      <iframe id="sp-frame" title="Spotify" class="w-full rounded border-0" height="152" style="display:none" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      <div class="flex gap-gutter-xs">
+        <button type="button" onclick="spFull()" class="flex-1 px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md">Putar penuh (jendela Spotify)</button>
+        <button type="button" onclick="spLogin()" class="ic-btn ic-btn-box " data-tip="Masuk" aria-label="Masuk"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9"/></svg></button></div>
+      <p class="font-body text-label-sm text-light-on-surface-variant">Pemutar kecil di atas sering hanya memutar cuplikan 30 detik jika Anda belum masuk. Untuk lagu penuh: tekan Masuk, login ke Spotify, lalu tekan Putar penuh. Jendela Spotify kecil akan terbuka dan bisa dibiarkan di samping tes. Akun gratis memutar acak dengan iklan; Premium bebas iklan.</p>
+    </div>
+  </aside>
+
+  <script src="data.js"></script>
+  <script src="data.local.js"></script>
+  <script src="belajar.js"></script>
+  <script src="icons.js"></script>
+  <script>
+    /* ---------- Penyimpanan aman ---------- */
+    const store = {
+      get(k, d = '') { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+      del(k) { try { localStorage.removeItem(k); } catch (_) {} },
+      keys(p) { try { return Object.keys(localStorage).filter(k => k.startsWith(p)); } catch (_) { return []; } }
+    };
+    const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${(window.ICONS || {})[n] || ''}</svg>`;
+    const icon = (n, cls) => `<span class="icon ${cls || 'text-title-md'}" aria-hidden="true">${ic(n)}</span>`;
+
+    const D = window.IELTS_DATA || {};
+    const app = document.getElementById('app');
+    let timerId = null, curFinish = null, cur = null, curKind = '', lastPrompt = '';
+    let track = 'academic', session = null;
+    const KINDS = ['listening', 'reading', 'writing', 'speaking'];
+    const KNAME = { listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking' };
+    const inc = { listening: true, reading: true, writing: true, speaking: true };
+    let plan = {};
+
+    /* ---------- Alat bantu ---------- */
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const cfg = () => ({
+      key: store.get('ieltsKey', ''),
+      model: store.get('ieltsModel', 'claude-sonnet-5-5'),
+      audioRoot: store.get('ieltsAudioRoot', D.audioRoot || 'audio/'),
+      onlyAudio: store.get('ieltsOnlyAudio', '1') === '1'
+    });
+    function refreshApiDot() { const d = document.getElementById('api-status-dot'); if (d) d.hidden = !cfg().key; }
+    function show(html) { app.innerHTML = html; refreshApiDot(); window.scrollTo(0, 0); }
+    function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+    function startTimer(sec, el, onEnd) {
+      stopTimer(); let left = sec;
+      const draw = () => {
+        el.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+        const warn = left <= 300;
+        el.classList.toggle('bg-light-secondary', warn); el.classList.toggle('px-gutter-sm', warn); el.classList.toggle('rounded-sm', warn);
+      };
+      draw();
+      timerId = setInterval(() => { left--; draw(); if (left <= 0) { stopTimer(); onEnd(); } }, 1000);
+    }
+    const btnPrimary = 'inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change ease-state-change';
+    const btnGhost = 'inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-variant transition-colors duration-state-change ease-state-change';
+    const card = 'bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg';
+
+    const imgs = list => list && list.length
+      ? `<div class="flex flex-col gap-gutter-md">${list.map(p => `<img loading="lazy" src="${esc(p)}" onerror="pgFix(this)" alt="Halaman soal" class="w-full rounded border border-light-outline-variant">`).join('')}</div>`
+      : `<div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg text-center"><p class="font-body text-body-md text-light-on-surface-variant">Halaman soal tidak tersedia.</p></div>`;
+
+    /* ---------- Konversi band (perkiraan) ---------- */
+    const BAND_L = [[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[0,2]];
+    const BAND_R = [[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[0,2]];
+    const BAND_GT = [[40,9],[39,8.5],[37,8],[36,7.5],[34,7],[32,6.5],[30,6],[27,5.5],[23,5],[19,4.5],[15,4],[12,3.5],[9,3],[6,2.5],[0,2]];
+    function QN(t) { return (t && t.key && t.key.length) || 40; }
+    function toBand(score, total, table) { const s = Math.round(score / total * 40); for (const [m, b] of table) if (s >= m) return b; return 0; }
+
+    /* ---------- Pencocokan jawaban ---------- */
+    const nz = s => String(s || '').toLowerCase().replace(/[£$€]/g, '').replace(/['’]/g, '').replace(/[.,;:!?()"]/g, '').replace(/[-–]/g, ' ').replace(/\s+/g, ' ').trim();
+    const nzc = s => nz(s).replace(/ /g, '');
+    function matches(alts, a) { const x = nz(a), y = nzc(a); if (!x) return false; return alts.some(k => nz(k) === x || nzc(k) === y); }
+
+    /* ======================================================================
+       MODE HALAMAN ASLI: gambar halaman + lembar jawaban 1-40
+       ====================================================================== */
+    function groupOf(t, n) { return (t.groups || []).find(g => n >= g[0] && n <= g[1]); }
+    function sheet(t, a, b) {
+      let h = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">';
+      for (let n = a; n <= b; n++) {
+        const g = groupOf(t, n); const other = g ? (g[1] - g[0] > 1 ? g[0] + '-' + g[1] : (g[0] === n ? g[1] : g[0])) : 0;
+        h += `<label class="flex items-center gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded px-gutter-sm py-gutter-xs focus-within:bg-light-surface-container-lowest focus-within:border-light-primary">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant w-6 text-right shrink-0 tabular-nums">${n}</span>
+          <input type="text" name="a${n}" autocomplete="off" spellcheck="false" placeholder="${g ? 'urutan bebas dg no ' + other : 'Jawaban'}" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+        </label>`;
+      }
+      return h + '</div>';
+    }
+    function userAns(n) { const e = document.querySelector(`input[name=a${n}]`); return e ? e.value.trim() : ''; }
+    function gradePaper(t) {
+      const res = new Array(QN(t) + 1).fill(null);
+      (t.groups || []).forEach(g => {
+        const rem = g[2].slice();
+        Array.from({ length: g[1] - g[0] + 1 }, (_, k) => g[0] + k).forEach(n => {
+          const a = userAns(n); const i = rem.findIndex(alts => matches(alts, a));
+          res[n] = { a, ok: i >= 0, shown: g[2].map(x => x[0]).join(' dan ') + ' (urutan bebas)' };
+          if (i >= 0) rem.splice(i, 1);
+        });
+      });
+      for (let n = 1; n <= QN(t); n++) {
+        if (res[n]) continue; const alts = t.key[n - 1]; const a = userAns(n);
+        res[n] = { a, ok: matches(alts, a), shown: alts.slice(0, 3).join(' / ') };
+      }
+      return res;
+    }
+    function resultTable(res) {
+      return `<div class="overflow-x-auto border border-light-outline-variant rounded-md"><table class="w-full border-collapse text-left">
+        <thead class="bg-light-surface-container-low border-b border-light-outline-variant"><tr>
+          ${['No', 'Jawaban Anda', 'Kunci', 'Status'].map(h => `<th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">${h}</th>`).join('')}
+        </tr></thead><tbody class="divide-y divide-light-outline-variant">
+        ${res.slice(1).map((r, i) => `<tr class="bg-light-surface-container-lowest">
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums">${i + 1}</td>
+          <td class="px-gutter-md py-gutter-sm font-body text-body-md">${esc(r.a || '(kosong)')}</td>
+          <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant">${esc(r.shown)}</td>
+          <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${r.ok ? 'bg-success-container text-on-success-container' : 'bg-light-error-container text-light-on-error-container'}">${r.ok ? 'Benar' : 'Salah'}</span></td>
+        </tr>`).join('')}</tbody></table></div>`;
+    }
+    function afterButtons() {
+      if (!session) return `<button type="button" onclick="home()" class="${btnPrimary}">${icon('arrow_back')}<span>Kembali ke beranda</span></button>`;
+      const last = session.i >= session.queue.length - 1;
+      const nextK = session.queue[session.i + 1];
+      return `<button type="button" onclick="sessionNext()" class="${btnPrimary}"><span>${last ? 'Lihat ringkasan tes' : 'Lanjut ke ' + KNAME[nextK]}</span>${icon('arrow_forward')}</button>
+        <button type="button" onclick="exitTest()" class="${btnGhost}">Berhenti di sini</button>`;
+    }
+    function showPaperResult(t, table, parts, label) {
+      stopTimer();
+      const res = gradePaper(t); const score = res.slice(1).filter(r => r.ok).length; const band = toBand(score, QN(t), table);
+      if (session) session.res[curKind] = { title: t.title, line: score + ' / ' + QN(t), band };
+      const breakdown = parts.map(([a, b, name]) => `<div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <span class="font-body text-body-md">${esc(name)}</span><span class="font-mono text-mono-sm tabular-nums font-semibold text-light-primary">${res.slice(a, b + 1).filter(r => r.ok).length} / ${b - a + 1}</span></div>`).join('');
+      show(`<div class="${card} flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+          <div><h2 class="font-headline text-headline-lg">${esc(t.title)}: Hasil</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Perkiraan band ${esc(label)} (tabel konversi perkiraan, bukan resmi)</p></div>
+          <div class="flex items-center gap-gutter-md">
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm text-center"><span class="block font-label text-label-md text-light-on-surface-variant">Skor</span><span class="font-mono text-mono-lg tabular-nums">${score} / ${res.length - 1}</span></div>
+            <div class="bg-light-primary text-light-on-primary rounded-md px-gutter-md py-gutter-sm text-center"><span class="block font-label text-label-md text-light-on-primary-container">Band</span><span class="font-mono text-mono-lg tabular-nums">${band}</span></div>
+          </div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">${breakdown}</div>
+        ${resultTable(res)}
+        <div class="flex flex-wrap gap-gutter-sm">${afterButtons()}</div></div>`);
+    }
+
+    /* ---- Audio ---- */
+    function audioFor(t, si) { const ov = store.get('ieltsAudio.' + t.id + '.' + si, null); return ov !== null ? (ov || null) : t.sections[si].audio; }
+    function audioComplete(t) { return t.sections.every((s, si) => audioFor(t, si)); }
+    function audioHTML(t, si) {
+      const f = audioFor(t, si), s = t.sections[si];
+      const opts = '<option value="">(pilih file audio)</option>' + (D.audioFiles || []).map(a => `<option value="${esc(a)}" ${a === f ? 'selected' : ''}>${esc(a.split('/').slice(-2).join('/'))}</option>`).join('');
+      const pill = (c, txt) => `<span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full ${c} font-label text-label-sm">${txt}</span>`;
+      const note = f ? (f === s.audio
+          ? (s.audioVerified ? pill('bg-success-container text-on-success-container', 'Audio terverifikasi dengan isi rekaman')
+            : '<span class="font-body text-body-md text-light-on-surface-variant">Pasangan audio ini dugaan dari pola penomoran file; ganti di samping jika tidak cocok.</span>')
+          : '<span class="font-body text-body-md text-light-primary">Audio dipilih manual</span>')
+        : pill('bg-warning-container text-on-warning-container', 'File audio section ini tidak ada. Pilih manual kalau Anda punya.');
+      return `<div class="audio bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          ${f ? `<audio controls preload="none" src="${esc(cfg().audioRoot + encodeURI(f))}" class="flex-1 min-w-64"></audio>` : ''}
+          <select onchange="setAudio('${t.id}',${si},this.value)" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-md max-w-xs">${opts}</select>
+        </div><div>${note}</div></div>`;
+    }
+    function setAudio(id, si, v) {
+      store.set('ieltsAudio.' + id + '.' + si, v);
+      if (cur && cur.id === id) { const sec = document.querySelectorAll('.audio')[si]; const tmp = document.createElement('div'); tmp.innerHTML = audioHTML(cur, si); sec.replaceWith(tmp.firstElementChild); }
+    }
+
+    /* ---- Listening ---- */
+    function startListeningPaper(t) {
+      cur = t;
+      const body = t.sections.map((s, si) => `<section class="${card} flex flex-col gap-gutter-md mb-gutter-lg">
+        <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm"><h3 class="font-headline text-headline-md">${esc(s.title)}</h3><span class="font-mono text-mono-sm text-light-on-surface-variant">Soal ${s.q[0]} sampai ${s.q[1]}</span></div>
+        ${audioHTML(t, si)}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <div class="lg:col-span-7">${imgs(s.pages)}</div>
+          <div class="lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md"><h4 class="font-title text-title-md mb-gutter-sm">Lembar jawaban</h4>${sheet(t, s.q[0], s.q[1])}</div>
+        </div></section>`).join('');
+      shell(t.title, t.timeMinutes, `<p class="font-body text-body-md text-light-on-surface-variant mb-gutter-md">Dengarkan setiap rekaman sekali saja seperti tes asli. Waktu tes sudah termasuk waktu memindahkan jawaban.</p>` + body,
+        () => showPaperResult(t, BAND_L, t.sections.map(s => [s.q[0], s.q[1], s.title]), 'Listening'));
+    }
+
+    /* ---- Reading ---- */
+    function startReadingPaper(t) {
+      cur = t; const gt = t.band === 'gt';
+      const sheets = t.passageQ.map((q, i) => `<div class="mb-gutter-md"><h4 class="font-title text-title-md mb-gutter-sm">${gt ? 'Section' : 'Passage'} ${i + 1} <span class="font-mono text-mono-sm text-light-on-surface-variant">(soal ${q[0]} sampai ${q[1]})</span></h4>${sheet(t, q[0], q[1])}</div>`).join('');
+      shell(t.title, t.timeMinutes, `<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <div class="lg:col-span-7 ${card}">${imgs(t.pages)}</div>
+          <div class="lg:col-span-5 ${card} lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto"><h3 class="font-headline text-headline-md mb-gutter-md">Lembar jawaban</h3>${sheets}</div></div>`,
+        () => showPaperResult(t, gt ? BAND_GT : BAND_R, t.passageQ.map((q, i) => [q[0], q[1], (gt ? 'Section ' : 'Passage ') + (i + 1)]), gt ? 'Reading General Training' : 'Reading Academic'));
+    }
+
+    /* ---- Penilai AI ---- */
+    function evalBlock(prompt, extra) {
+      lastPrompt = prompt;
+      return `<div class="${card} flex flex-col gap-gutter-md mt-gutter-lg">
+        <div><h3 class="font-headline text-headline-md">Penilaian oleh Claude</h3>
+        <p class="font-body text-body-md text-light-on-surface-variant"><strong>Cara gratis:</strong> klik Salin prompt, lalu tempel ke chat Claude. Claude akan menilai dan menjelaskan dalam bahasa Indonesia.</p></div>
+        ${extra || ''}
+        <textarea id="evalText" rows="8" readonly class="w-full rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md font-mono text-mono-sm">${esc(prompt)}</textarea>
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <button type="button" onclick="copyPrompt()" class="${btnPrimary}">${icon('content_copy')}<span>Salin prompt</span></button>
+          ${apiOn('eval') ? `<button type="button" onclick="autoEval()" class="${btnGhost}">Nilai otomatis (API)</button>` : '<span class="font-body text-body-md text-light-on-surface-variant">Isi API key di Pengaturan untuk penilaian otomatis.</span>'}
+        </div>
+        <pre id="evalOut" class="whitespace-pre-wrap bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md font-body text-body-md" hidden></pre></div>`;
+    }
+    function copyPrompt() {
+      const fb = () => { document.getElementById('evalText').select(); alert('Salin manual dengan Ctrl+C.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastPrompt).then(() => alert('Prompt tersalin.'), fb); else fb();
+    }
+    async function autoEval() {
+      const out = document.getElementById('evalOut'); out.hidden = false; out.textContent = 'Menilai...';
+      try { out.textContent = await askModel('', [{ role: 'user', content: lastPrompt }], 2500); } catch (e) { out.textContent = 'Gagal: ' + e.message; }
+    }
+    const wc = s => (s.trim().match(/\S+/g) || []).length;
+
+    /* ---- Writing ---- */
+
+    /* ---- Speaking (chat teks) ---- */
+    let sp = null;
+    function speakingIntro(t) {
+      stopTimer(); cur = t;
+      show(`<div class="max-w-3xl mx-auto flex flex-col gap-gutter-lg">
+        <div><button type="button" onclick="exitTest()" class="${btnGhost}">${icon('arrow_back')}<span>Keluar</span></button></div>
+        <div class="${card} flex flex-col gap-gutter-md"><h2 class="font-headline text-headline-lg">${esc(t.title)}</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant">Anda mengobrol dengan "examiner" lewat teks: Part 1 (pertanyaan umum), Part 2 (kartu topik, 1 menit persiapan), dan Part 3 (diskusi).</p>
+          <div class="flex flex-col gap-gutter-xs"><span class="font-title text-title-lg">Cara menjawab</span>
+            <div class="flex flex-wrap gap-gutter-sm" id="spHow">
+              <button type="button" data-v="0" onclick="setSpVoice(false)" class="${btnGhost}">${icon('edit_note')}<span>Ketik</span></button>
+              <button type="button" data-v="1" onclick="setSpVoice(true)" ${SR ? '' : 'disabled'} class="${btnGhost} disabled:opacity-50">${icon('mic')}<span>Bicara lewat mikrofon</span></button></div>
+            <p class="font-body text-body-md text-light-on-surface-variant" id="spHowNote"></p></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md mt-gutter-sm">
+            <button type="button" onclick="startSpeaking(false)" class="text-left bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs hover:bg-light-surface-variant transition-colors duration-state-change"><span class="font-title text-title-lg text-light-primary">Mode skrip (gratis)</span><span class="font-body text-body-md text-light-on-surface-variant">Pertanyaan terstruktur dari bank soal Anda, tanpa API key.</span></button>
+            <button type="button" onclick="startSpeaking(true)" ${apiOn('eval') ? '' : 'disabled'} class="text-left bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs hover:bg-light-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change"><span class="font-title text-title-lg">Mode Claude API</span><span class="font-body text-body-md text-light-on-surface-variant">${apiOn('eval') ? 'Examiner dinamis dengan pertanyaan lanjutan alami.' : 'Aktif setelah API key diisi di Pengaturan.'}</span></button>
+          </div></div></div>`);
+      setSpVoice(spVoice);
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let spVoice = false, rec = null, recOn = false, recBase = '';
+    function setSpVoice(v) {
+      spVoice = !!(v && SR);
+      document.querySelectorAll('#spHow button').forEach(b => { const on = (b.dataset.v === '1') === spVoice; b.style.outline = on ? '2px solid currentColor' : ''; });
+      const n = document.getElementById('spHowNote');
+      if (n) n.textContent = !SR ? 'Peramban ini tidak mendukung pengenal suara. Pakai Chrome atau Edge untuk mode mikrofon.' : (spVoice ? 'Suara Anda diubah jadi teks di kotak jawaban. Perlu internet dan izin mikrofon. Periksa teksnya, lalu tekan Kirim.' : 'Anda mengetik jawaban.');
+    }
+    function micStop() { recOn = false; try { rec && rec.stop(); } catch (e) {} const b = document.getElementById('mic'); if (b) { document.getElementById('micL').textContent = window.LANG === 'en' ? 'Start speaking' : 'Mulai bicara'; b.style.outline = ''; } const st = document.getElementById('micState'); if (st) st.textContent = ''; }
+    function micToggle() {
+      if (recOn) { micStop(); return; }
+      const m = document.getElementById('msg'); if (!m) return;
+      rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+      recBase = m.value ? m.value.trim() + ' ' : '';
+      rec.onresult = ev => {
+        let fin = '', itm = '';
+        for (let i = 0; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t; else itm += t; }
+        m.value = (recBase + fin + itm).replace(/\s+/g, ' ').trimStart();
+        if (fin) { recBase = (recBase + fin).replace(/\s+/g, ' ').trimStart() + ' '; }
+      };
+      rec.onerror = ev => { const st = document.getElementById('micState'); if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { micStop(); if (st) st.textContent = 'Izin mikrofon ditolak. Izinkan mikrofon di peramban lalu coba lagi.'; } else if (ev.error === 'network') { micStop(); if (st) st.textContent = 'Pengenal suara butuh internet.'; } };
+      rec.onend = () => { if (recOn) { try { rec.start(); } catch (e) {} } };
+      recOn = true; try { rec.start(); } catch (e) {}
+      const b = document.getElementById('mic'); if (b) { document.getElementById('micL').textContent = window.LANG === 'en' ? 'Stop' : 'Berhenti'; b.style.outline = '2px solid currentColor'; }
+      const st = document.getElementById('micState'); if (st) st.textContent = 'Mendengarkan... bicara dalam bahasa Inggris.';
+    }
+    function addMsg(who, text) {
+      const c = document.getElementById('chat'); if (!c) return; sp.log.push({ who, text });
+      const d = document.createElement('div'); const ex = who === 'examiner';
+      d.className = `max-w-xl rounded-md px-gutter-md py-gutter-sm whitespace-pre-wrap font-body text-body-lg ${ex ? 'bg-light-surface-container-low border border-light-outline-variant self-start' : 'bg-light-primary text-light-on-primary self-end'}`;
+      d.textContent = text; c.appendChild(d); c.scrollTop = c.scrollHeight;
+    }
+    const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+    function buildSteps(t) {
+      const st = [{ part: 1, text: 'Good afternoon. My name is Alex and I will be your examiner today. Can you tell me your full name, please?' }];
+      t.part1.forEach(tp => {
+        if (tp.ask) st.push({ part: 1, text: tp.ask, branch: tp });
+        else tp.q.forEach((q, i) => st.push({ part: 1, text: (i === 0 ? "Let's talk about " + lc(tp.topic) + '. ' : '') + q }));
+      });
+      st.push({ part: 2, cue: true, text: 'Now I am going to give you a topic and I would like you to talk about it for one to two minutes.\n\n' + t.part2.title + '\nYou should say:\n- ' + t.part2.bullets.join('\n- ') + '\n\nYou have one minute to prepare. You can make some notes to help you.' });
+      t.part3.forEach((tp, ti) => tp.q.forEach((q, i) => st.push({ part: 3, text: (i === 0 ? (ti === 0 ? 'Thank you. We have been talking about this topic, and now I would like to ask you some more general questions. ' : "Let's consider ") + (ti === 0 ? '' : lc(tp.topic) + '. ') : '') + q })));
+      return st;
+    }
+    function startSpeaking(useApi) {
+      const t = cur; sp = { log: [], api: useApi, step: -1, history: [], steps: buildSteps(t), done: false };
+      const body = `<div class="max-w-4xl mx-auto flex flex-col gap-gutter-md">
+        <div id="chat" class="${card} min-h-96 max-h-96 overflow-y-auto flex flex-col gap-gutter-md"></div>
+        <div class="flex flex-col sm:flex-row gap-gutter-sm items-stretch sm:items-end">
+          <textarea id="msg" rows="3" placeholder="Ketik jawaban Anda. Enter untuk kirim, Shift+Enter untuk baris baru." class="flex-1 rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md font-body text-body-lg focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"></textarea>
+          ${spVoice ? `<button type="button" id="mic" onclick="micToggle()" class="${btnGhost}">${icon('mic')}<span id="micL">Mulai bicara</span></button>` : ''}
+          <button type="button" id="send" class="${btnPrimary}">${icon('send')}<span>Kirim</span></button></div>
+        <p id="micState" class="font-body text-body-md text-light-on-surface-variant"></p></div>`;
+      shell(t.title, 0, body, finishSpeaking, 'Akhiri dan nilai');
+      document.getElementById('send').onclick = onSend;
+      document.getElementById('msg').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onSend(); } });
+      if (useApi) apiTurn('Start the test.'); else nextStep();
+    }
+    function onSend() {
+      if (sp.done) return; const m = document.getElementById('msg'); const text = m.value.trim(); if (!text) return;
+      if (recOn) micStop(); m.value = ''; recBase = ''; addMsg('you', text);
+      if (sp.api) { apiTurn(text); return; }
+      const s = sp.steps[sp.step];
+      if (s && s.branch) {
+        const study = /student|study|studying|school|college|universit|learn/i.test(text);
+        sp.steps.splice(sp.step + 1, 0, ...(study ? s.branch.study : s.branch.work).map(q => ({ part: 1, text: q })));
+      }
+      setTimeout(nextStep, 400);
+    }
+    function speakingSystem() {
+      const t = cur;
+      return 'You are a professional IELTS Speaking examiner running a TEXT-CHAT simulation. Structure: brief introduction and identity check; Part 1 (use the Part 1 topics below; if a topic has "ask", ask whether the candidate works or studies and then use the matching "work" or "study" questions); Part 2 (present the cue card, then after the candidate answers ask 1 or 2 short rounding-off questions); Part 3 (discussion questions linked to the Part 2 theme). Ask exactly ONE question per turn. Keep your turns short. Never give feedback, corrections or scores during the test. You may add natural follow-up questions. When the test is complete, say a short thank-you and put [END] alone on the last line.\n\nQuestion bank (JSON): ' + JSON.stringify({ part1: t.part1, part2: t.part2, part3: t.part3 });
+    }
+    async function apiTurn(text) {
+      const send = document.getElementById('send'); if (!send) return; send.disabled = true;
+      sp.history.push({ role: 'user', content: text });
+      try {
+        let r = await askModel(speakingSystem(), sp.history, 600); sp.history.push({ role: 'assistant', content: r });
+        const ended = /\[END\]/.test(r); r = r.replace(/\[END\]/g, '').trim(); addMsg('examiner', r);
+        if (ended) { sp.done = true; setTimeout(finishSpeaking, 800); }
+      } catch (e) { addMsg('examiner', '(Gagal menghubungi API: ' + e.message + ')'); }
+      const s2 = document.getElementById('send'); if (s2) s2.disabled = false;
+    }
+    function finishSpeaking() {
+      if (!document.getElementById('chat')) return; stopTimer(); if (recOn) micStop();
+      const turns = sp.log.filter(m => m.who === 'you').length;
+      const transcript = sp.log.map(m => (m.who === 'examiner' ? 'EXAMINER: ' : 'CANDIDATE: ') + m.text).join('\n\n');
+      const p = `Kamu adalah examiner IELTS Speaking berpengalaman. Di bawah ini transkrip simulasi speaking lewat chat teks. Nilai kandidat dengan kriteria: Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy. Kriteria Pronunciation tidak bisa dinilai dari teks, jadi tulis "tidak dinilai". Beri band 0 sampai 9 (boleh .5) per kriteria dan perkiraan band keseluruhan. Jelaskan dalam bahasa Indonesia yang sederhana, kutip kalimat kandidat yang bermasalah beserta perbaikannya, beri contoh jawaban Part 2 yang lebih baik, dan 3 saran latihan. Akhiri jawabanmu dengan satu baris persis seperti ini: BAND SPEAKING: 6.0 (ganti angkanya; band keseluruhan tanpa Pronunciation).\n\nTRANSKRIP:\n${transcript}`;
+      if (session) session.res[curKind] = { title: cur.title, line: turns + ' giliran bicara', band: null, prompt: p };
+      show(`<div class="${card} flex flex-col gap-gutter-md"><h2 class="font-headline text-headline-lg">Speaking selesai</h2>
+        <p class="font-body text-body-lg text-light-on-surface-variant">Jumlah giliran bicara Anda: <strong class="font-mono tabular-nums">${turns}</strong></p>
+        <div class="flex flex-wrap gap-gutter-sm">${afterButtons()}</div></div>${evalBlock(p)}`);
+    }
+
+    /* ======================================================================
+       RENCANA ACAK: tiap modul diambil dari tes yang berbeda secara otomatis
+       ====================================================================== */
+    const num = t => t.set || t.id;
+    function pool(kind) {
+      let l = (D[kind] || []).map((t, i) => ({ t, i }));
+      if (kind === 'reading') l = l.filter(x => track === 'gt' ? x.t.band === 'gt' : x.t.band !== 'gt');
+      if (kind === 'writing') l = l.filter(x => track === 'gt' ? (x.t.band === 'gt' || /^GW/.test(x.t.id)) : !(x.t.band === 'gt' || /^GW/.test(x.t.id)));
+      if (kind === 'listening' && cfg().onlyAudio) { const c = l.filter(x => audioComplete(x.t)); if (c.length) l = c; }
+      return l;
+    }
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    function rollPlan(only) {
+      const order = only ? [only] : KINDS.slice().sort(() => Math.random() - 0.5);
+      order.forEach(k => {
+        const used = new Set(KINDS.filter(o => o !== k && plan[o] != null).map(o => num(D[o][plan[o]])));
+        const p = pool(k); if (!p.length) { plan[k] = null; return; }
+        const fresh = p.filter(x => !used.has(num(x.t)) && x.i !== plan[k]);
+        const any = p.filter(x => x.i !== plan[k]);
+        plan[k] = pick(fresh.length ? fresh : (any.length ? any : p)).i;
+      });
+    }
+    function rollAll() { plan = {}; rollPlan(); home(); }
+    function reroll(k) { rollPlan(k); home(); }
+    function setTrack(tr) { track = tr; plan = {}; rollPlan(); home(); }
+    function toggleInc(k) { inc[k] = !inc[k]; home(); }
+    function toggleOnlyAudio() { store.set('ieltsOnlyAudio', cfg().onlyAudio ? '0' : '1'); plan = {}; rollPlan(); home(); }
+
+    function startItem(kind, i) {
+      const t = D[kind][i]; curKind = kind;
+      if (kind === 'listening') return startListeningPaper(t);
+      if (kind === 'reading') return startReadingPaper(t);
+      if (kind === 'writing') return startWritingPaper(t);
+      if (kind === 'speaking') return speakingIntro(t);
+    }
+    function startModule(kind) { if (plan[kind] == null) return; session = null; startItem(kind, plan[kind]); }
+    function startSession() {
+      const q = KINDS.filter(k => inc[k] && plan[k] != null); if (!q.length) { alert('Pilih minimal satu modul.'); return; }
+      session = { queue: q, i: 0, res: {}, picked: q.map(k => D[k][plan[k]].title) }; startItem(q[0], plan[q[0]]);
+    }
+    function sessionNext() {
+      session.i++;
+      if (session.i >= session.queue.length) return sessionSummary();
+      const k = session.queue[session.i]; startItem(k, plan[k]);
+    }
+    function ieltsRound(x) { const f = Math.floor(x), d = x - f; return d < 0.25 ? f : (d < 0.75 ? f + 0.5 : f + 1); }
+    function overallBand() {
+      const b = KINDS.map(k => session.res[k] && session.res[k].band).filter(v => v != null && !isNaN(v));
+      if (!b.length) return null; return { v: ieltsRound(b.reduce((x, y) => x + y, 0) / b.length), n: b.length };
+    }
+    function setManualBand(k, v) {
+      const x = parseFloat(String(v).replace(',', '.'));
+      if (session.res[k]) session.res[k].band = (!isNaN(x) && x >= 0 && x <= 9) ? Math.round(x * 2) / 2 : null;
+      renderOverall();
+      const bt = document.getElementById('band-' + k); if (bt) bt.textContent = session.res[k] && session.res[k].band != null ? session.res[k].band.toFixed(1) : '-';
+    }
+    function renderOverall() {
+      const o = overallBand(), el = document.getElementById('overall');
+      if (el) el.innerHTML = o ? `<span class="font-mono text-display-lg tabular-nums">${o.v.toFixed(1)}</span><span class="block font-body text-label-sm text-light-on-primary-container">${o.n === 4 ? 'Overall Band Score (dari 4 subtes)' : 'Sementara, baru ' + o.n + ' subtes terisi'}</span>` : '<span class="font-mono text-mono-lg">-</span>';
+      const nr = document.getElementById('narr'); if (nr && window.scholarFromBands) { window._narrRefresh = () => window.scholarFromBands(session ? session.res : {}, nr); window._narrRefresh(); }
+    }
+    function copyOf(k) {
+      lastPrompt = session.res[k].prompt;
+      const fb = () => alert('Salin manual tidak tersedia di browser ini.');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastPrompt).then(() => alert('Prompt ' + KNAME[k] + ' tersalin. Tempel ke chat Claude, lalu isi band hasilnya di kolom.'), fb); else fb();
+    }
+    async function apiBand(k) {
+      const out = document.getElementById('apiout-' + k); out.hidden = false; out.textContent = 'Menilai...';
+      try {
+        const r = await askModel('', [{ role: 'user', content: session.res[k].prompt }], 2500);
+        out.textContent = r; const m = r.match(/BAND\s+(?:WRITING|SPEAKING)\s*:\s*([0-9](?:[.,]5|[.,]0)?)/i);
+        if (m) { document.getElementById('in-' + k).value = m[1].replace(',', '.'); setManualBand(k, m[1]); } else out.textContent += '\n\n(Baris band tidak ditemukan, isi manual.)';
+      } catch (e) { out.textContent = 'Gagal: ' + e.message; }
+    }
+    function sessionSummary() {
+      stopTimer(); const s = session; const hasKey = apiOn('eval');
+      const bandCell = k => `<span id="band-${k}" class="font-mono text-mono-lg tabular-nums text-light-primary">${s.res[k] && s.res[k].band != null ? s.res[k].band.toFixed(1) : '-'}</span>`;
+      const rows = s.queue.map(k => { const r = s.res[k]; const auto = k === 'listening' || k === 'reading';
+        const manual = !auto && r && r.prompt ? `<div class="flex flex-col gap-gutter-xs mt-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-xs">${icb('copy', 'Salin prompt', 'copyOf(\'' + k + '\')')}
+              ${hasKey ? `<button type="button" onclick="apiBand('${k}')" class="${btnGhost} !py-gutter-xs !px-gutter-sm">Nilai otomatis (API)</button>` : ''}
+              <label class="inline-flex items-center gap-gutter-xs font-body text-label-sm text-light-on-surface-variant">Band dari Claude <input id="in-${k}" type="number" min="0" max="9" step="0.5" oninput="setManualBand('${k}',this.value)" class="w-20 rounded bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-mono-sm"></label></div>
+            <pre id="apiout-${k}" hidden class="whitespace-pre-wrap bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-sm font-body text-label-sm max-h-60 overflow-y-auto"></pre></div>` : '';
+        return `<tr class="bg-light-surface-container-lowest align-top">
+        <td class="px-gutter-md py-gutter-sm font-label text-label-lg">${KNAME[k]}</td>
+        <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant">${esc(r ? r.title : D[k][plan[k]].title)}${manual}</td>
+        <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums">${r ? esc(r.line) : 'dilewati'}</td>
+        <td class="px-gutter-md py-gutter-sm">${bandCell(k)}</td></tr>`; }).join('');
+      const o = overallBand();
+      show(`<div class="${card} flex flex-col gap-gutter-lg"><div><h2 class="font-headline text-headline-lg">Ringkasan tes dan perkiraan band</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant">Listening dan Reading dikonversi otomatis dari jumlah benar (tabel Listening, Reading Academic atau General Training; perkiraan). Writing dan Speaking dinilai Claude dengan kriteria resmi IELTS; salin prompt, tempel ke chat Claude, lalu isi band hasilnya di sini. Overall dihitung dari rata-rata keempat subtes, dibulatkan ke 0,5 terdekat (0,25 naik ke 0,5; 0,75 naik ke 1).</p></div>
+        <div class="overflow-x-auto border border-light-outline-variant rounded-md"><table class="w-full border-collapse text-left"><thead class="bg-light-surface-container-low border-b border-light-outline-variant"><tr>${['Subtes', 'Paket', 'Hasil', 'Band'].map(h => `<th class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">${h}</th>`).join('')}</tr></thead><tbody class="divide-y divide-light-outline-variant">${rows}</tbody></table></div>
+        <div id="overall" class="bg-light-primary text-light-on-primary rounded-md px-gutter-lg py-gutter-md self-start"></div>
+        <div id="narr" data-notr hidden class="flex flex-col gap-gutter-sm bg-light-surface-container-low border-l-4 border-light-primary rounded-sm p-gutter-md"></div>
+        <div class="flex flex-wrap gap-gutter-sm"><button type="button" onclick="session=null;rollAll()" class="${btnPrimary}">${icon('shuffle')}<span>Simulasi baru, soal diacak ulang</span></button>${icb('home', 'Kembali ke beranda', 'session=null;home()')}</div></div>`);
+      renderOverall();
+    }
+
+    /* ---------- BGM santai (Web Audio) ---------- */
+    const bgm = { ctx: null, timer: null, active: false, step: 0 };
+    function bgmChord() {
+      if (!bgm.active || !bgm.ctx) return;
+      try {
+        const ctx = bgm.ctx, now = ctx.currentTime;
+        const chords = [[261.63, 329.63, 392.00, 493.88], [220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 293.66, 392.00]];
+        const chord = chords[bgm.step++ % chords.length];
+        const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(680, now); f.connect(ctx.destination);
+        chord.forEach((fr, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.setValueAtTime(fr, now + i * 0.14);
+          g.gain.setValueAtTime(0.0001, now + i * 0.14); g.gain.linearRampToValueAtTime(0.022, now + i * 0.14 + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 3.4);
+          o.connect(g); g.connect(f); o.start(now + i * 0.14); o.stop(now + i * 0.14 + 3.5);
+        });
+      } catch (_) {}
+    }
+    function toggleMusicPanel() { const p = document.getElementById('music-panel'); p.hidden = !p.hidden; document.getElementById('music-toggle').setAttribute('aria-expanded', String(!p.hidden)); }
+    function spEmbed(u) {
+      const m = String(u).match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/) || String(u).match(/^(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)$/);
+      return m ? 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator' : null;
+    }
+    function spLoad(v) {
+      const raw = v || document.getElementById('sp-url').value.trim(); const src = spEmbed(raw);
+      if (!src) { alert('Link Spotify tidak dikenali. Contoh: https://open.spotify.com/playlist/...'); return; }
+      const f = document.getElementById('sp-frame'); f.style.display = 'block'; f.src = src; store.set('ieltsSpotify', raw);
+      document.getElementById('sp-url').value = raw.startsWith('http') ? raw : '';
+    }
+    function spUrl() {
+      const raw = (document.getElementById('sp-url').value || '').trim() || store.get('ieltsSpotify', '') || document.getElementById('sp-preset').value;
+      const m = String(raw).match(/(playlist|album|track|episode|show|artist)\/([A-Za-z0-9]+)/);
+      return m ? 'https://open.spotify.com/' + m[1] + '/' + m[2] : 'https://open.spotify.com/';
+    }
+    function spFull() { const w = window.open(spUrl(), 'ieltsSpotify', 'width=440,height=720,left=40,top=60'); if (!w) alert('Jendela diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.'); }
+    function spLogin() { const w = window.open('https://accounts.spotify.com/login?continue=' + encodeURIComponent(spUrl()), 'ieltsSpotify', 'width=440,height=720,left=40,top=60'); if (!w) alert('Jendela diblokir browser. Izinkan pop-up untuk halaman ini, lalu coba lagi.'); }
+    function bgmButton() {
+      const mi = document.getElementById('music-icon'); if (mi) mi.innerHTML = ic('music_note');
+      const ml = document.getElementById('music-label'); if (ml) ml.textContent = bgm.active ? 'Musik: Aktif' : 'Musik';
+      const b = document.getElementById('bgm-toggle'), i = document.getElementById('bgm-icon'), l = document.getElementById('bgm-label'); if (!b) return;
+      b.setAttribute('aria-pressed', bgm.active ? 'true' : 'false');
+      b.className = 'inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border font-label text-label-md transition-colors duration-state-change ease-state-change ' +
+        (bgm.active ? 'border-light-primary bg-light-primary text-light-on-primary' : 'border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface');
+      i.innerHTML = ic(bgm.active ? 'music_note' : 'music_off'); l.textContent = bgm.active ? 'BGM: Aktif' : 'BGM: Mati';
+    }
+    function toggleBgm() {
+      try {
+        if (bgm.active) { bgm.active = false; if (bgm.timer) { clearInterval(bgm.timer); bgm.timer = null; } if (bgm.ctx && bgm.ctx.state === 'running') bgm.ctx.suspend().catch(() => {}); }
+        else {
+          const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+          if (!bgm.ctx) bgm.ctx = new A(); if (bgm.ctx.state === 'suspended') bgm.ctx.resume().catch(() => {});
+          bgm.active = true; bgmChord(); bgm.timer = setInterval(bgmChord, 3200);
+        }
+      } catch (_) { bgm.active = false; }
+      bgmButton();
+    }
+
+    /* ---------- Beranda ---------- */
+    function setNav(tab) {
+      const on = 'inline-flex items-center gap-gutter-xs h-full px-gutter-xs border-b-2 border-light-primary text-light-primary font-label text-label-lg transition-colors duration-state-change ease-state-change';
+      const off = 'inline-flex items-center gap-gutter-xs h-full px-gutter-xs border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change';
+      document.getElementById('nav-landing').className = tab === 'landing' ? on : off;
+      document.getElementById('nav-home').className = tab === 'home' ? on : off;
+      document.getElementById('nav-learn').className = tab === 'learn' ? on : off;
+      document.getElementById('nav-stats').className = tab === 'stats' ? on : off;
+      document.getElementById('nav-about').className = tab === 'about' ? on : off;
+      const H = { landing: ['Menu utama', 'Pilih simulator atau belajar'], learn: ['Belajar IELTS', 'Materi, kuis mini, dan tanya Claude'], home: ['Simulator', 'Simulasi tes lengkap, soal diacak dari beberapa set'], stats: ['Statistik', 'Khusus hasil tes simulasi: riwayat, grafik band, kunci dan pembahasan'], about: ['Tentang', 'Tujuan simulator dan pembuatnya'], settings: ['Pengaturan', 'Tema, tes, hemat API, dan data'] }[tab];
+      if (H) { document.getElementById('hdr-title').textContent = H[0]; document.getElementById('hdr-sub').textContent = H[1]; }
+      document.getElementById('nav-settings').className = tab === 'settings' ? on : off;
+    }
+    const MOD = {
+      listening: { icon: 'headphones', dur: 'Sesuai paket soal', desc: 'Rekaman percakapan dan monolog dengan penilaian otomatis dari Answer Key.' },
+      reading: { icon: 'menu_book', dur: 'Sesuai paket soal', desc: 'Halaman teks asli di kiri dan lembar jawaban di kanan, seperti tes di kertas.' },
+      writing: { icon: 'edit_note', dur: '2 task', desc: 'Editor dengan hitung kata, timer, dan prompt penilaian untuk Claude.' },
+      speaking: { icon: 'mic', dur: '3 part, wawancara', desc: 'Tanya jawab Part 1, kartu topik Part 2, dan diskusi Part 3 lewat chat teks.' }
+    };
+    function home() {
+      stopTimer(); session = null; setNav('home');
+      if (!Object.keys(plan).length) rollPlan();
+      if (!D.listening) { show(`<div class="${card}"><p class="font-body text-body-lg">File <code>data.js</code> tidak ditemukan. Pastikan <code>data.js</code>, <code>icons.js</code>, <code>style.css</code>, dan folder <code>pages</code> berada satu folder dengan file ini.</p></div>`); return; }
+      const c = cfg();
+      const tabs = [['academic', 'Academic'], ['gt', 'General Training']].map(([id, lab]) => `<button type="button" onclick="setTrack('${id}')" class="px-gutter-md py-gutter-sm border-b-2 font-label text-label-lg transition-colors duration-state-change ease-state-change ${track === id ? 'border-light-primary text-light-primary' : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'}">${lab}</button>`).join('');
+      const nInc = KINDS.filter(k => inc[k] && plan[k] != null).length;
+      const cards = KINDS.map(k => {
+        const p = plan[k] != null ? D[k][plan[k]] : null; const n = pool(k).length;
+        const noAudio = k === 'listening' && p && !audioComplete(p);
+        return `<article class="bg-light-surface-container-lowest border ${inc[k] ? 'border-light-outline-variant' : 'border-light-outline-variant opacity-60'} rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary">${icon(MOD[k].icon, 'text-title-lg')}</span>
+                <div><h3 class="font-headline text-headline-md">${KNAME[k]}${k === 'reading' || k === 'writing' ? (track === 'gt' ? ' (GT)' : ' (Academic)') : ''}</h3><span class="font-mono text-mono-sm text-light-on-surface-variant">${MOD[k].dur}</span></div>
+              </div>
+              <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${n} paket</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant">${MOD[k].desc}</p>
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded-sm px-gutter-sm py-gutter-xs">
+              <span class="block font-label text-label-sm text-light-on-surface-variant">Paket terpilih</span>
+              <span class="font-body text-body-md font-semibold">${p ? esc(p.title.replace(/: .*$/, '')) : 'Tidak ada paket untuk jalur ini'}</span>
+              ${noAudio ? '<span class="block font-body text-label-sm text-warning">Sebagian audio tidak ada</span>' : ''}
+            </div>
+          </div>
+          <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <label class="inline-flex items-center gap-gutter-xs font-body text-label-sm text-light-on-surface-variant cursor-pointer"><input type="checkbox" ${inc[k] ? 'checked' : ''} onchange="toggleInc('${k}')" class="rounded text-light-primary focus:ring-light-primary"><span>Ikut simulasi penuh</span></label>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" title="Acak paket ${KNAME[k]} ini" onclick="reroll('${k}')" ${p || n ? '' : 'disabled'} class="inline-flex items-center justify-center w-9 h-9 rounded-sm border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-variant">${icon('shuffle')}</button>
+              <button type="button" onclick="startModule('${k}')" ${p ? '' : 'disabled'} class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-primary text-light-primary hover:bg-light-primary hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change disabled:opacity-40"><span>Mulai</span>${icon('arrow_forward')}</button>
+            </div>
+          </div></article>`;
+      }).join('');
+      show(`
+        <section class="mb-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
+            <div><h2 class="font-headline text-display-lg-mobile sm:text-display-lg">Pusat Simulasi IELTS</h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant mt-gutter-xs">Satu tes, empat modul. Tiap modul diambil acak dari set soal yang berbeda, otomatis.</p></div>
+            <div class="font-mono text-mono-sm text-light-on-surface-variant">Jalur: ${track === 'gt' ? 'General Training' : 'Academic'}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-xs border-b border-light-outline-variant" role="tablist" aria-label="Jalur tes">${tabs}</div>
+        </section>
+
+        <section class="mb-gutter-lg ${card} flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="self-start px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-primary font-label text-label-sm">Simulasi penuh</span>
+            <h3 class="font-headline text-headline-md">Mulai satu tes lengkap (${nInc} modul)</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Modul dikerjakan berurutan: Listening, Reading, Writing, Speaking. Jika Anda tidak puas dengan paket terpilih, tekan tombol acak di tiap kartu atau acak ulang semuanya.</p>
+            <label class="inline-flex items-center gap-gutter-xs mt-gutter-xs font-body text-body-md text-light-on-surface-variant cursor-pointer"><input type="checkbox" ${c.onlyAudio ? 'checked' : ''} onchange="toggleOnlyAudio()" class="rounded text-light-primary focus:ring-light-primary"><span>Listening hanya dari paket yang audionya lengkap</span></label>
+          </div>
+          <div class="flex flex-wrap gap-gutter-sm shrink-0">
+            <button type="button" onclick="rollAll()" class="${btnGhost}">${icon('shuffle')}<span>Acak ulang semua</span></button>
+            <button type="button" onclick="startSession()" class="${btnPrimary}">${icon('play_arrow')}<span>Mulai simulasi penuh</span></button>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md" aria-label="Modul simulasi">${cards}</section>`);
+    }
+
+    /* ---------- Pengaturan ---------- */
+    function resetAudio() { store.keys('ieltsAudio.').forEach(k => store.del(k)); alert('Pilihan audio manual dihapus.'); }
+
+    /* ---------- Menu awal dan Belajar IELTS ---------- */
+    function logoBig() { return '<img src="logobesar.png" alt="IELTS Prash" class="logo-img-big">'; }
+    function landing() {
+      stopTimer(); session = null; setNav('landing');
+      const tile = (fn, ic, title, desc, cta) => `<button type="button" onclick="${fn}" class="text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md hover:border-light-primary hover:shadow-md transition-shadow">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary">${icon(ic, 'text-headline-lg')}</span>
+          <div><h2 class="font-headline text-headline-lg">${title}</h2><p class="font-body text-body-lg text-light-on-surface-variant mt-gutter-xs">${desc}</p></div>
+          <span class="mt-auto inline-flex items-center gap-gutter-xs text-light-primary font-label text-label-lg">${cta}${icon('arrow_forward')}</span></button>`;
+      show(`<div class="max-w-4xl mx-auto flex flex-col items-center gap-gutter-xl py-gutter-lg">
+        <div class="flex flex-col items-center gap-gutter-sm text-center">${logoBig()}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg w-full">
+          ${tile('home()', 'play_arrow', 'Simulator IELTS', 'Satu tes lengkap Listening, Reading, Writing, dan Speaking. Soal diacak dari bank soal yang Anda isi sendiri, dinilai otomatis, dengan perkiraan band.', 'Buka simulator')}
+          ${tile('learn()', 'menu_book', 'Belajar IELTS', 'Materi, teori, contoh, dan kuis mini per subtes. Bisa bertanya langsung ke Claude tentang materi yang sedang dibaca.', 'Mulai belajar')}
+        </div></div>`);
+    }
+
+    const LS = { sub: null, topic: null, chat: {}, answered: {} };
+    const lp = x => (window.LANG === 'en' && x && x.en) ? Object.assign({}, x, x.en) : x;
+    const lsubs = () => window.LEARN.subtests.map(t => { const q = lp(t); return Object.assign({}, q, { topics: t.topics.map(lp) }); });
+    const stripHtml = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+    function srcLink(path) {
+      const root = cfg().audioRoot; if (!/^file:/.test(root)) return null;
+      return root + encodeURI(window.LEARN.root + path);
+    }
+    function learn(sub, topic) {
+      stopTimer(); session = null; setNav('learn');
+      const L = window.LEARN; if (!L) { show(`<div class="${card}"><p>File <code>belajar.js</code> tidak ditemukan. Letakkan di folder yang sama.</p></div>`); return; }
+      LS.sub = sub || null; LS.topic = topic || null;
+      if (!sub) {
+        const cards = lsubs().map(t => `<button type="button" onclick="learn('${t.id}')" class="text-left ${card} flex flex-col gap-gutter-sm hover:border-light-primary transition-colors">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary">${icon(t.icon, 'text-title-lg')}</span>
+            <h3 class="font-headline text-headline-md">${t.name}</h3><p class="font-body text-body-md text-light-on-surface-variant">${t.tagline}</p>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant mt-auto">${t.topics.length} topik, ${t.sources.length} sumber</span></button>`).join('');
+        show(`<section id="learn-root" class="flex flex-col gap-gutter-lg">
+          <div><button type="button" onclick="landing()" class="${btnGhost}">${icon('arrow_back')}<span>Menu utama</span></button></div>
+          <div><h2 class="font-headline text-display-lg-mobile sm:text-display-lg">Belajar IELTS</h2><p class="font-body text-body-lg text-light-on-surface-variant mt-gutter-xs">Pilih subtes. Di dalamnya ada teori, contoh, kuis mini, dan kolom tanya jawab dengan Claude.</p></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">${cards}</div></section>`);
+        return;
+      }
+      const t = lsubs().find(x => x.id === sub); const tp = topic ? t.topics.find(x => x.id === topic) : t.topics[0];
+      LS.topic = tp.id;
+      const side = t.topics.map(x => `<button type="button" onclick="learn('${t.id}','${x.id}')" class="w-full text-left px-gutter-md py-gutter-sm rounded-sm font-label text-label-md border-l-2 ${x.id === tp.id ? 'border-light-primary bg-light-surface-container-low text-light-primary' : 'border-transparent text-light-on-surface-variant hover:bg-light-surface-container-low'}">${x.title}</button>`).join('');
+      const srcs = t.sources.map(([lab, path]) => { const u = srcLink(path); return u ? `<li><a href="${esc(u)}" target="_blank" class="text-light-primary underline">${esc(lab)}</a></li>` : `<li>${esc(lab)}<span class="text-light-on-surface-variant"> (${esc(path)})</span></li>`; }).join('');
+      const quiz = (tp.quiz || []).map((q, qi) => `<div class="border border-light-outline-variant rounded-md p-gutter-md bg-light-surface-container-lowest" data-q="${qi}">
+          <p class="font-body text-body-lg font-semibold mb-gutter-sm">${qi + 1}. ${q.q}</p>
+          <div class="flex flex-col gap-gutter-xs">${q.o.map((o, oi) => `<button type="button" onclick="quizPick('${t.id}','${tp.id}',${qi},${oi},this)" class="qopt text-left px-gutter-md py-gutter-sm rounded-sm border border-light-outline-variant font-body text-body-md hover:bg-light-surface-container-low">${esc(o)}</button>`).join('')}</div>
+          <p class="qwhy font-body text-body-md mt-gutter-sm" hidden></p></div>`).join('');
+      const hist = (LS.chat[tp.id] || []).map(m => `<div class="${m.role === 'user' ? 'self-end bg-light-primary text-light-on-primary' : 'self-start bg-light-surface-container-low'} rounded-md px-gutter-md py-gutter-sm max-w-[90%] whitespace-pre-wrap font-body text-body-md">${esc(m.content)}</div>`).join('');
+      show(`<div id="learn-root" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center gap-gutter-sm"><button type="button" onclick="learn()" class="${btnGhost}">${icon('arrow_back')}<span>Semua subtes</span></button>
+          <h2 class="font-headline text-headline-lg">${t.name}</h2><span class="font-body text-body-md text-light-on-surface-variant">${t.tagline}</span></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <nav class="lg:col-span-3 ${card} flex flex-col gap-gutter-xs" aria-label="Topik">${side}
+            <div class="border-t border-light-outline-variant mt-gutter-sm pt-gutter-sm"><span class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Sumber di folder Anda</span><ul class="flex flex-col gap-gutter-xs font-body text-label-sm list-disc pl-4">${srcs}</ul></div></nav>
+          <div class="lg:col-span-9 flex flex-col gap-gutter-lg">
+            <article class="${card} flex flex-col gap-gutter-md"><h3 class="font-headline text-headline-md">${tp.title}</h3>
+              <div class="flex flex-col gap-gutter-sm font-body text-body-lg">${tp.teori.map(x => `<p>${x}</p>`).join('')}</div>
+              <div class="bg-light-surface-container-low border-l-4 border-light-primary rounded-sm p-gutter-md"><span class="block font-label text-label-sm text-light-primary mb-gutter-xs">Contoh</span>${[].concat(tp.contoh || []).map(x => `<p class="font-body text-body-lg mb-gutter-xs">${x}</p>`).join('')}</div>
+              ${(tp.tips || []).length ? `<div class="border-l-4 border-success rounded-sm p-gutter-md bg-light-surface-container-low"><span class="block font-label text-label-sm mb-gutter-xs" style="color:#15803D">Tips dan trik</span><ul class="list-disc pl-5 flex flex-col gap-gutter-xs font-body text-body-lg">${tp.tips.map(x => `<li>${x}</li>`).join('')}</ul></div>` : ''}</article>
+            <section class="flex flex-col gap-gutter-sm"><h3 class="font-headline text-headline-md">Cek pemahaman</h3>${quiz}</section>
+            <section class="${card} flex flex-col gap-gutter-sm"><h3 class="font-headline text-headline-md">Tanya Claude tentang topik ini</h3>
+              <div id="chat-log" class="flex flex-col gap-gutter-sm max-h-96 overflow-y-auto">${hist || '<p class="font-body text-body-md text-light-on-surface-variant">Contoh: "Jelaskan lagi dengan contoh lain", "Beri 5 soal latihan", atau "Koreksi kalimat saya: ..."</p>'}</div>
+              <div class="flex gap-gutter-sm items-end"><textarea id="chat-in" rows="2" placeholder="Tulis pertanyaan Anda..." class="flex-1 rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-sm font-body text-body-md"></textarea>
+                <div class="flex flex-col gap-gutter-xs"><button type="button" onclick="learnAsk()" class="${btnPrimary}"><span>Kirim</span></button><button type="button" onclick="learnCopy()" class="${btnGhost}">${icon('content_copy')}<span>Salin</span></button></div></div>
+              <p class="font-body text-label-sm text-light-on-surface-variant">${apiOn('learn') ? 'Terhubung ke API Anda. Tiap pertanyaan memakai sedikit kredit.' : 'API key belum diisi (menu Pengaturan). Tombol Salin menyalin pertanyaan plus materi, tinggal tempel di chat Claude biasa, gratis.'}</p></section>
+          </div></div></div>`);
+    }
+    function quizPick(sub, topic, qi, oi, btn) {
+      const q = lsubs().find(x => x.id === sub).topics.find(x => x.id === topic).quiz[qi];
+      const box = btn.closest('[data-q]'); if (box.dataset.done) return; box.dataset.done = 1;
+      box.querySelectorAll('.qopt').forEach((b, i) => { b.disabled = true; if (i === q.a) b.classList.add('bg-success-container', 'border-success'); else if (i === oi) b.classList.add('bg-light-error-container', 'border-light-error'); });
+      const w = box.querySelector('.qwhy'); w.hidden = false; w.textContent = (oi === q.a ? 'Benar. ' : 'Belum tepat. ') + q.why;
+    }
+    function learnCtx() {
+      const t = lsubs().find(x => x.id === LS.sub), tp = t.topics.find(x => x.id === LS.topic);
+      const ex = [].concat(tp.contoh || []).map(stripHtml).join('\n');
+      return { t, tp, text: `Subtes: ${t.name}. Topik: ${tp.title}.\n` + tp.teori.map(stripHtml).join('\n') + '\nContoh: ' + ex + ((tp.tips || []).length ? '\nTips: ' + tp.tips.map(stripHtml).join(' | ') : '') };
+    }
+    function learnCopy() {
+      const q = document.getElementById('chat-in').value.trim(); const c = learnCtx();
+      const txt = `Kamu tutor IELTS. Jawab dalam bahasa Indonesia sederhana (istilah Inggris boleh), singkat dan jelas, beri contoh.\n\nMateri yang sedang saya pelajari:\n${c.text}\n\nPertanyaan saya: ${q || '(tulis pertanyaan di sini)'}`;
+      const fb = () => alert('Salin manual: gagal mengakses clipboard.');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => alert('Tersalin. Tempel di chat Claude.'), fb); else fb();
+    }
+    async function learnAsk() {
+      const inp = document.getElementById('chat-in'), q = inp.value.trim(); if (!q) return;
+      if (!apiOn('learn')) { alert('Tanya langsung ke Claude tidak aktif (API key kosong atau mode hemat). Pakai tombol Salin, atau isi API key di Pengaturan.'); return; }
+      const c = learnCtx(); const h = LS.chat[c.tp.id] = LS.chat[c.tp.id] || [];
+      h.push({ role: 'user', content: q }); inp.value = ''; renderChat(true);
+      try {
+        const sys = `Kamu tutor IELTS yang sabar. Jawab dalam bahasa Indonesia sederhana, istilah Inggris boleh. Jawaban singkat dan jelas, selalu beri contoh. Bila diminta koreksi, tunjukkan kesalahan, perbaikan, dan alasannya. Jangan mengarang fakta tentang aturan tes IELTS.\n\nMateri yang sedang dipelajari murid:\n${c.text}`;
+        const r = await askModel(sys, h.slice(-10), 900); h.push({ role: 'assistant', content: r });
+      } catch (e) { h.push({ role: 'assistant', content: 'Gagal: ' + e.message }); }
+      renderChat();
+    }
+    function renderChat(wait) {
+      const c = learnCtx(), log = document.getElementById('chat-log'); if (!log) return;
+      log.innerHTML = (LS.chat[c.tp.id] || []).map(m => `<div class="${m.role === 'user' ? 'self-end bg-light-primary text-light-on-primary' : 'self-start bg-light-surface-container-low'} rounded-md px-gutter-md py-gutter-sm max-w-[90%] whitespace-pre-wrap font-body text-body-md">${esc(m.content)}</div>`).join('') + (wait ? '<div class="self-start font-body text-body-md text-light-on-surface-variant">Claude sedang menjawab...</div>' : '');
+      log.scrollTop = log.scrollHeight;
+    }
+
+    bgmButton();
+    { const sv = store.get('ieltsSpotify', ''); if (sv && spEmbed(sv)) { try { spLoad(sv); } catch (_) {} } }
+    landing();
+  </script>
+  <script src="scholar.js"></script>
+  <script src="i18n.js"></script>
+  <script src="explain.js"></script>
+  <script src="exam.js"></script>
+  <script src="resume.js"></script>
+  <script src="a11y.js"></script>
+  <script src="zoom.js"></script>
+  <script src="theme.js"></script>
+  <script src="split.js"></script>
+</body>
+</html>

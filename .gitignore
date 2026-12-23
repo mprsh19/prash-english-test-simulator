@@ -1,0 +1,9 @@
+# Your own question bank and materials (not for publishing)
+data.local.js
+audio/*
+!audio/demo1 section1.mp3
+!audio/demo1 section2.mp3
+pages/*
+!pages/demo-*.jpg
+*.pdf
+*.wav
