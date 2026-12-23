@@ -56,7 +56,7 @@ Writing marking, Speaking chat and "ask Claude" in the study section call the An
 
 ## How it was built
 
-Written in plain HTML, CSS and JavaScript, with no framework. I designed the tool and tested it; much of the code was written with the help of an AI assistant (Claude, by Anthropic) and then checked by running it in a browser. Reviews and issues are welcome.
+Written in plain HTML, CSS and JavaScript, with no framework. I designed the tool and tested it in a browser. Reviews and issues are welcome.
 
 ## Known limits
 
@@ -88,6 +88,6 @@ Versi online: https://mprsh19.github.io/prash-english-test-simulator/
 
 **Fitur AI.** Penilaian Writing, percakapan Speaking, dan "tanya Claude" memakai API key Anda sendiri dan hanya aktif jika Anda membuka `index.html` di komputer. Di versi `github.io` fitur ini sengaja dimatikan demi keamanan kunci.
 
-**Cara pembuatan.** Dibuat dengan HTML, CSS, dan JavaScript biasa. Saya merancang dan mengujinya, dan sebagian besar kode ditulis dengan bantuan asisten AI (Claude) lalu diperiksa dengan menjalankannya di browser.
+**Cara pembuatan.** Dibuat dengan HTML, CSS, dan JavaScript biasa. Saya merancang dan mengujinya di browser.
 
 **Tes otomatis.** Jalankan `npm install`, lalu sekali `npx playwright install chromium`, lalu `npm test`. GitHub Actions menjalankan tes yang sama di setiap push.
