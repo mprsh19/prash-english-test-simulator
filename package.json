@@ -1,0 +1,13 @@
+{
+  "name": "prash-english-test-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser checks for the Prash English Test Simulator demo",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

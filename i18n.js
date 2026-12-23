@@ -44,6 +44,7 @@
     'Acak paket Listening ini': 'Shuffle this Listening set', 'Acak paket Reading ini': 'Shuffle this Reading set', 'Acak paket Speaking ini': 'Shuffle this Speaking set', 'Acak paket Writing ini': 'Shuffle this Writing set',
     'Acak ulang semua': 'Shuffle everything again', 'Daftar soal': 'Question list', 'Halaman soal': 'Question pages', 'Nama peserta': 'Participant name', 'Tandai untuk ditinjau': 'Mark for review',
     'Tulis jawaban Task 1 di sini': 'Write your Task 1 answer here', 'Tulis jawaban Task 2 di sini': 'Write your Task 2 answer here', 'Tutup/buka daftar soal': 'Close/open question list',
+    'Penilaian otomatis dimatikan di versi online.': 'Automatic assessment is turned off in the online version.', 'Dimatikan di versi online.': 'Turned off in the online version.', 'Tanya langsung ke Claude dimatikan di versi online. Pakai tombol Salin, lalu tempel ke chat Claude.': 'Asking Claude directly is turned off in the online version. Use the Copy button, then paste it into a Claude chat.',
     'Aktif setelah API key diisi di Pengaturan.': 'Active once an API key is entered in Settings.',
     'Anda mengobrol dengan "examiner" lewat teks: Part 1 (pertanyaan umum), Part 2 (kartu topik, 1 menit persiapan), dan Part 3 (diskusi).': 'You chat with the "examiner" by text: Part 1 (general questions), Part 2 (topic card, 1 minute of preparation) and Part 3 (discussion).',
     'Audio terverifikasi dengan isi rekaman': 'Audio verified against the recording content', 'Band': 'Band', 'Band dari Claude': 'Band from Claude',

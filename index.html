@@ -293,7 +293,7 @@
         <textarea id="evalText" rows="8" readonly class="w-full rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md font-mono text-mono-sm">${esc(prompt)}</textarea>
         <div class="flex flex-wrap items-center gap-gutter-md">
           <button type="button" onclick="copyPrompt()" class="${btnPrimary}">${icon('content_copy')}<span>Salin prompt</span></button>
-          ${apiOn('eval') ? `<button type="button" onclick="autoEval()" class="${btnGhost}">Nilai otomatis (API)</button>` : '<span class="font-body text-body-md text-light-on-surface-variant">Isi API key di Pengaturan untuk penilaian otomatis.</span>'}
+          ${apiOn('eval') ? `<button type="button" onclick="autoEval()" class="${btnGhost}">Nilai otomatis (API)</button>` : '<span class="font-body text-body-md text-light-on-surface-variant">' + (webOnly() ? 'Penilaian otomatis dimatikan di versi online.' : 'Isi API key di Pengaturan untuk penilaian otomatis.') + '</span>'}
         </div>
         <pre id="evalOut" class="whitespace-pre-wrap bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md font-body text-body-md" hidden></pre></div>`;
     }
@@ -324,7 +324,7 @@
             <p class="font-body text-body-md text-light-on-surface-variant" id="spHowNote"></p></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md mt-gutter-sm">
             <button type="button" onclick="startSpeaking(false)" class="text-left bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs hover:bg-light-surface-variant transition-colors duration-state-change"><span class="font-title text-title-lg text-light-primary">Mode skrip (gratis)</span><span class="font-body text-body-md text-light-on-surface-variant">Pertanyaan terstruktur dari bank soal Anda, tanpa API key.</span></button>
-            <button type="button" onclick="startSpeaking(true)" ${apiOn('eval') ? '' : 'disabled'} class="text-left bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs hover:bg-light-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change"><span class="font-title text-title-lg">Mode Claude API</span><span class="font-body text-body-md text-light-on-surface-variant">${apiOn('eval') ? 'Examiner dinamis dengan pertanyaan lanjutan alami.' : 'Aktif setelah API key diisi di Pengaturan.'}</span></button>
+            <button type="button" onclick="startSpeaking(true)" ${apiOn('eval') ? '' : 'disabled'} class="text-left bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-xs hover:bg-light-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-state-change"><span class="font-title text-title-lg">Mode Claude API</span><span class="font-body text-body-md text-light-on-surface-variant">${apiOn('eval') ? 'Examiner dinamis dengan pertanyaan lanjutan alami.' : (webOnly() ? 'Dimatikan di versi online.' : 'Aktif setelah API key diisi di Pengaturan.')}</span></button>
           </div></div></div>`);
       setSpVoice(spVoice);
     }
@@ -747,7 +747,7 @@
     }
     async function learnAsk() {
       const inp = document.getElementById('chat-in'), q = inp.value.trim(); if (!q) return;
-      if (!apiOn('learn')) { alert('Tanya langsung ke Claude tidak aktif (API key kosong atau mode hemat). Pakai tombol Salin, atau isi API key di Pengaturan.'); return; }
+      if (!apiOn('learn')) { alert(webOnly() ? 'Tanya langsung ke Claude dimatikan di versi online. Pakai tombol Salin, lalu tempel ke chat Claude.' : 'Tanya langsung ke Claude tidak aktif (API key kosong atau mode hemat). Pakai tombol Salin, atau isi API key di Pengaturan.'); return; }
       const c = learnCtx(); const h = LS.chat[c.tp.id] = LS.chat[c.tp.id] || [];
       h.push({ role: 'user', content: q }); inp.value = ''; renderChat(true);
       try {

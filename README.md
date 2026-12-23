@@ -1,5 +1,7 @@
 # Prash English Test Simulator
 
+[![Tests](https://github.com/mprsh19/prash-english-test-simulator/actions/workflows/test.yml/badge.svg)](https://github.com/mprsh19/prash-english-test-simulator/actions/workflows/test.yml)
+
 A practice simulator for English proficiency tests such as IELTS. It runs in the browser, needs no server, no build step and no account. The interface is in Indonesian with an English switch.
 
 Live version: https://mprsh19.github.io/prash-english-test-simulator/
@@ -58,9 +60,13 @@ Written in plain HTML, CSS and JavaScript, with no framework. I designed the too
 
 ## Known limits
 
-- No automated test suite yet. Checks so far were done by hand and with browser scripts that are not part of this repository.
+- The automated checks cover the demo flows and a few safety rules (see Tests). They do not cover every screen, and the mobile test screen was checked by eye only.
 - The main script is long and uses global functions. Splitting it into modules is on the to-do list.
 - The mobile layout of the test screen is usable but crowded.
+
+## Tests
+
+`npm install`, then `npx playwright install chromium` once, then `npm test`. The checks open the app in a real browser and run a Reading test (9 of 10), a Listening test with audio (12 of 12), a Writing paper and a Speaking chat, then check the English switch, that a name with HTML stays plain text, that the API key is ignored on `github.io`, and that no private files or exam material are tracked. GitHub Actions runs the same checks on every push.
 
 ## Legal
 
@@ -83,3 +89,5 @@ Versi online: https://mprsh19.github.io/prash-english-test-simulator/
 **Fitur AI.** Penilaian Writing, percakapan Speaking, dan "tanya Claude" memakai API key Anda sendiri dan hanya aktif jika Anda membuka `index.html` di komputer. Di versi `github.io` fitur ini sengaja dimatikan demi keamanan kunci.
 
 **Cara pembuatan.** Dibuat dengan HTML, CSS, dan JavaScript biasa. Saya merancang dan mengujinya, dan sebagian besar kode ditulis dengan bantuan asisten AI (Claude) lalu diperiksa dengan menjalankannya di browser.
+
+**Tes otomatis.** Jalankan `npm install`, lalu sekali `npx playwright install chromium`, lalu `npm test`. GitHub Actions menjalankan tes yang sama di setiap push.

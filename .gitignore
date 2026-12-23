@@ -7,3 +7,7 @@ pages/*
 !pages/demo-*.jpg
 *.pdf
 *.wav
+
+node_modules/
+test-results/
+playwright-report/

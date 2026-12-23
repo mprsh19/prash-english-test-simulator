@@ -19,6 +19,7 @@ applyPrefs();
 
 // Hemat API
 /* fitur: eval = penilaian Writing/Speaking dan examiner Speaking; explain = penjelasan soal Listening/Reading; learn = tanya Claude di Belajar */
+function webOnly() { return /\.github\.io$/i.test(location.hostname); }
 function apiOn(f) {
   if (!cfg().key) return false;
   const m = pf('apiMode');
