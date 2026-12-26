@@ -115,59 +115,120 @@ function apiTable() {
     ${row('Penjelasan soal Listening dan Reading', 'explain', 'Kunci sudah ada tanpa AI')}${row('Tanya Claude di Belajar', 'learn', 'Materi sudah tertulis')}
     <tr class="border-t border-light-outline-variant"><td class="py-gutter-xs pr-gutter-md">Nilai Listening dan Reading, band, statistik</td><td class="py-gutter-xs">Tanpa API</td><td class="py-gutter-xs text-light-on-surface-variant">Dihitung otomatis di komputer</td></tr></tbody></table>`;
 }
-function settings() {
-  stopTimer(); session = null; setNav('settings'); const c = cfg(); const u = USE.get();
-  const field = 'w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none';
-  const sec = (t, d, inner) => `<div class="${card} flex flex-col gap-gutter-md"><div><h3 class="font-headline text-headline-md">${t}</h3>${d ? `<p class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs">${d}</p>` : ''}</div>${inner}</div>`;
-  const row = (l, inner, hint) => `<div class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md">${l}</span>${inner}${hint ? `<span class="font-body text-label-sm text-light-on-surface-variant">${hint}</span>` : ''}</div>`;
-  show(`<div class="max-w-2xl mx-auto flex flex-col gap-gutter-lg">
-    <div><button type="button" onclick="landing()" class="${btnGhost}">${icon('arrow_back')}<span>Menu utama</span></button></div>
-    ${sec('Tampilan', 'Berlaku langsung dan diingat di browser ini.',
-      row('Tema', SEG('theme', [['light', 'Terang'], ['dark', 'Gelap'], ['auto', 'Ikuti sistem']], pf('theme'))) +
-      row('Ukuran huruf dan tampilan', SEG('font', [['100', 'Normal'], ['110', 'Besar'], ['125', 'Sangat besar']], pf('font'))) +
-      row('Halaman soal saat tema gelap', SEG('pages', [['normal', 'Asli'], ['dim', 'Redup'], ['invert', 'Balik warna']], pf('pages')), 'Gambar halaman buku berlatar putih. "Redup" mengurangi silau, "Balik warna" membuatnya gelap (grafik dan foto ikut terbalik).'))}
-    ${sec('Saat tes', '',
-      row('Bunyi peringatan', SEG('beep', [['1', 'Hidup'], ['0', 'Mati']], pf('beep')), 'Dua bunyi saat sisa 5 menit, tiga bunyi saat sisa 1 menit.') +
-      row('Petunjuk waktu per bagian (kotak putus-putus)', SEG('soft', [['1', 'Tampil'], ['0', 'Sembunyikan']], pf('soft')), 'Timer utama tetap tampil.') +
-      row('Nama peserta bawaan', `<input type="text" id="pn" value="${esc(store.get('ieltsName', ''))}" placeholder="Nama" class="${field}">`))}
-    ${sec('Hemat API', 'API hanya dipakai di tempat yang memang butuh AI. Sisanya gratis dan berjalan di komputer Anda.',
-      row('Mode', SEG('apiMode', [['hemat', 'Hemat otomatis'], ['semua', 'Semua fitur'], ['mati', 'Matikan API']], pf('apiMode')), 'Hemat otomatis: API hanya untuk Writing dan Speaking. Fitur lain memakai tombol Salin prompt (gratis).') +
-      `<div id="apiTable" class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md">${apiTable()}</div>` +
-      row('Nilai Writing dan Speaking otomatis begitu tes selesai', SEG('autoEval', [['1', 'Otomatis'], ['0', 'Tunggu klik']], pf('autoEval')), 'Hanya jalan bila API key diisi. Satu hasil dinilai sekali saja.') +
-      row('Model hemat untuk percakapan (examiner Speaking, tanya Belajar)', `<input type="text" id="ml" value="${esc(pf('modelLight'))}" class="${field}">`, 'Kosongkan untuk memakai model utama di bawah. Penilaian Writing tetap memakai model utama.') +
-      `<div class="flex flex-wrap items-center gap-gutter-md font-body text-body-md text-light-on-surface-variant"><span>Pemakaian tercatat: <b id="uc">${u.calls || 0}</b> panggilan, ${(u.inp || 0).toLocaleString('id-ID')} token masuk, ${(u.out || 0).toLocaleString('id-ID')} token keluar${u.since ? ' sejak ' + fmtDT(u.since) : ''}.</span>${icb('undo', 'Nol-kan', 'usageReset()')}</div>`)}
-    ${sec('API key dan audio', 'Key hanya disimpan selama tab ini terbuka, lalu hilang saat tab ditutup, jadi isi ulang tiap kali memakai. Di versi online (alamat github.io), sebaiknya jangan isi key milik Anda; unduh salinan ke komputer dan jalankan dari sana. Biaya API ditagih terpisah dari langganan Claude, sesuai jumlah teks yang dikirim dan diterima. Penilaian Writing dan percakapan Speaking memakai kredit paling banyak. Pasang batas pengeluaran bulanan (spend limit) di console.anthropic.com, menu Settings, bagian Limits, dan isi kredit secukupnya.',
-      row('API key Anthropic', /\.github\.io$/i.test(location.hostname) ? `<input type="password" id="k" value="" disabled placeholder="Dinonaktifkan di versi web publik" class="${field}">` : `<input type="password" id="k" value="${esc(c.key)}" placeholder="sk-ant-..." class="${field}">`, /\.github\.io$/i.test(location.hostname) ? 'Fitur AI tidak tersedia di versi github.io demi keamanan kunci Anda. Unduh repo ini dan buka index.html di komputer untuk memakainya.' : '') +
-      row('Model utama', `<input type="text" id="m" value="${esc(c.model)}" class="${field}">`) +
-      row('Folder induk audio (diakhiri garis miring)', `<div class="relative flex items-center"><span class="absolute left-3 text-light-on-surface-variant pointer-events-none">${icon('folder_open')}</span><input type="text" id="ab" value="${esc(c.audioRoot)}" class="${field} pl-10"></div>`, 'Alamat folder induk file audio Anda.'))}
-    ${sec('Data', 'Riwayat tes disimpan di browser ini. Untuk memindah ke komputer lain, pakai Ekspor dan Impor di menu Statistik.',
-      `<div class="flex flex-wrap gap-gutter-sm">${icb('audiooff', 'Hapus pilihan audio manual', 'resetAudio()')}${icb('image', 'Cek gambar halaman soal', 'pgAudit()')}${icb('trash', 'Hapus semua riwayat tes', 'histClearAll()')}${icb('undo', 'Kembalikan tampilan bawaan', 'prefsReset()')}</div><p id="pgOut" class="font-body text-body-md text-light-on-surface-variant"></p>`)}
-    <div class="flex flex-wrap items-center gap-gutter-sm">${icb('save', 'Simpan pengaturan', 'saveSettings()', 'ic-btn-primary')}<span class="font-body text-label-sm text-light-on-surface-variant">Pilihan tema dan sakelar tersimpan langsung; tombol ini untuk isian teks (key, model, folder, nama).</span></div></div>`);
-}
-function saveSettings() {
-  try { const kv = document.getElementById('k').value.trim(); if (kv) sessionStorage.setItem('ieltsKey', kv); else sessionStorage.removeItem('ieltsKey'); } catch (_) {}
-  store.del('ieltsKey');
-  store.set('ieltsModel', document.getElementById('m').value.trim() || 'claude-sonnet-5-5');
-  const ab = document.getElementById('ab').value.trim(); if (ab) store.set('ieltsAudioRoot', ab); else store.del('ieltsAudioRoot');
-  PREF.set('modelLight', document.getElementById('ml').value.trim());
-  const pn = document.getElementById('pn').value.trim(); if (pn) store.set('ieltsName', pn);
-  refreshApiDot(); alert('Tersimpan.');
-  const e = document.getElementById('apiTable'); if (e) e.innerHTML = apiTable();
+/* ---------- Menu Pengaturan: baris pendek dengan tombol ikon ---------- */
+const SI = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>',
+  auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m5 17 5-6 4 5 2-2 3 3"/>',
+  imageoff: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m5 17 5-6 4 5M3 3l18 18"/>',
+  dim: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M15 8h3M15 12h3M15 16h3"/>',
+  invert: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/><path d="M12 8h4M12 12h5M12 16h4"/>',
+  play: '<path d="M8 5v14l11-7z"/>', pause: '<path d="M8 5v14M16 5v14"/>',
+  full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  belloff: '<path d="M6 16v-5c0-1 .3-2 .8-3M9 5.700A6 6 0 0 1 18 11v4M4 18h13M10 21h4M3 3l18 18"/>',
+  leaf: '<path d="M20 4C10 4 5 9 5 15c0 3 2 5 5 5 7 0 10-7 10-16z"/><path d="M4 21 14 11"/>',
+  spark: '<path d="M11 4c.6 4.500 2.500 6.400 7 7-4.500.6-6.400 2.500-7 7-.6-4.500-2.500-6.400-7-7 4.500-.6 6.400-2.500 7-7z"/><path d="M18.500 15.500v5M16 18h5"/>',
+  off: '<path d="M12 3v9"/><path d="M6.500 7a8 8 0 1 0 11 0"/>',
+  bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+  hand: '<path d="m6 3 12 9-5 1 3 6-3 1.500-3-6-4 3.500z"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  undo: '<path d="M9 7 4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 0 10"/>'
 };
-function usageReset() { store.del('ieltsUsage'); settings(); }
+const si = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SI[k]}</svg>`;
+(function () {
+  const s = document.createElement('style');
+  s.textContent = `.st-wrap{max-width:42rem;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.st-card{background:#fff;border:1px solid #DCDFE8;border-radius:16px;padding:20px 24px 8px}
+.st-card h3{font-family:"Jost","Segoe UI",sans-serif!important;font-weight:600;font-size:22px;margin-bottom:4px}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #E6E8EF}
+.st-card h3+.st-row{border-top:0}
+.st-row b{display:block;font-size:14px;font-weight:600}.st-row small{display:block;font-size:12px;color:#4b5563}
+.st-btns{display:flex;gap:8px;margin-left:auto}
+.st-b{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #DCDFE8;border-radius:10px;background:#fff;color:#191C21;font-weight:600;font-size:14px}
+.st-b:hover{border-color:#004D99}.st-b[aria-pressed=true]{background:#004D99;border-color:#004D99;color:#fff}
+.st-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.st-b .fl-ic{width:22px;height:15px}.st-b .fl-ic svg{width:100%;height:100%;stroke:none}
+.st-in{width:100%;max-width:270px;height:40px;padding:0 12px;border:1px solid #DCDFE8;border-radius:10px;background:#fff;color:inherit;font-size:13px;margin-left:auto}
+.st-note{font-size:12px;color:#4b5563;padding:0 0 10px}
+html[data-theme=dark] .st-card,html[data-theme=dark] .st-b,html[data-theme=dark] .st-in{background:#191C21;border-color:#2E323D;color:#E1E2EA}
+html[data-theme=dark] .st-row{border-color:#2E323D}
+html[data-theme=dark] .st-row small,html[data-theme=dark] .st-note{color:#C2C6D4}
+html[data-theme=dark] .st-b[aria-pressed=true]{background:#A9C7FF;border-color:#A9C7FF;color:#003063}
+@media(max-width:700px){.st-card{padding:16px 16px 6px}.st-in{max-width:none}}`;
+  document.head.appendChild(s);
+})();
+const stBtn = (label, inner, click, on) => `<button type="button" class="st-b" title="${label}" aria-label="${label}"${on === undefined ? '' : ` aria-pressed="${!!on}"`} onclick="${click}">${inner}</button>`;
+const stRow = (title, sub, ctl) => `<div class="st-row"><div><b>${title}</b><small>${sub}</small></div>${ctl}</div>`;
+const stSet = (name, v) => { PREF.set(name, v); applyPrefs(); if (window.bgApply) window.bgApply(); settings(); };
+function stFont(step) { const a = ['100', '110', '125']; let i = a.indexOf(pf('font')); i = step === 0 ? 0 : Math.max(0, Math.min(2, i + step)); stSet('font', a[i]); }
+function stFull() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+function stText(id, v) {
+  v = v.trim();
+  if (id === 'k') { try { if (v.trim()) sessionStorage.setItem('ieltsKey', v.trim()); else sessionStorage.removeItem('ieltsKey'); } catch (_) {} store.del('ieltsKey'); refreshApiDot(); }
+  if (id === 'm') store.set('ieltsModel', v || 'claude-sonnet-5-5');
+  if (id === 'ab') { if (v) store.set('ieltsAudioRoot', v); else store.del('ieltsAudioRoot'); }
+  if (id === 'pn') { if (v) store.set('ieltsName', v); else store.del('ieltsName'); }
+}
+function settings() {
+  const keep = document.getElementById('st-root') ? window.scrollY : null;
+  stopTimer(); session = null; setNav('settings'); const c = cfg();
+  const opts = (name, list, def) => `<div class="st-btns">${list.map(([v, l, ic]) => stBtn(l, si(ic), `stSet('${name}','${v}')`, String(PREF.get(name, def === undefined ? PDEF[name] : def)) === v)).join('')}</div>`;
+  const input = (id, label, val, type, ph) => `<input id="${id}" class="st-in" type="${type || 'text'}" aria-label="${label}" value="${esc(val)}" placeholder="${ph || ''}" autocomplete="off" onchange="stText('${id}', this.value)">`;
+  const card = (title, rows) => `<div class="st-card"><h3>${title}</h3>${rows}</div>`;
+  const lang = window.LANG === 'en' ? 'en' : 'id';
+  const flags = `<div class="st-btns">${[['id', 'Indonesia'], ['en', 'English']].map(([v, l]) => stBtn(l, `<span class="fl-ic">${window.FLAGS ? window.FLAGS[v].replace(/ukc/g, 'ukc3') : v}</span>`, `setLang('${v}')`, lang === v)).join('')}</div>`;
+  show(`<div id="st-root" class="st-wrap">
+    ${card('Tampilan',
+      stRow('Bahasa', 'Indonesia atau Inggris', flags) +
+      stRow('Tema', 'Terang, gelap, atau ikut sistem', opts('theme', [['light', 'Terang', 'sun'], ['dark', 'Gelap', 'moon'], ['auto', 'Ikuti sistem', 'auto']])) +
+      stRow('Ukuran tulisan', `<span data-notr>${pf('font')}%</span>`, `<div class="st-btns">${stBtn('Perkecil', '<span data-notr>A−</span>', 'stFont(-1)')}${stBtn('Normal', '<span data-notr>Aa</span>', 'stFont(0)')}${stBtn('Perbesar', '<span data-notr>A+</span>', 'stFont(1)')}</div>`) +
+      stRow('Halaman soal', 'Dipakai saat tema gelap', opts('pages', [['normal', 'Asli', 'image'], ['dim', 'Redup', 'dim'], ['invert', 'Balik warna', 'invert']])) +
+      stRow('Latar siluet', 'Landmark Inggris dan musimnya', opts('bg', [['1', 'Tampil', 'image'], ['0', 'Sembunyi', 'imageoff']], '1')) +
+      stRow('Gerak latar', 'Bergerak atau diam', opts('motion', [['1', 'Bergerak', 'play'], ['0', 'Diam', 'pause']], '1')) +
+      stRow('Layar penuh', 'Agar fokus saat tes', `<div class="st-btns">${stBtn('Layar penuh', si('full'), 'stFull()')}</div>`))}
+    ${card('Tes',
+      stRow('Bunyi peringatan', 'Saat sisa 5 menit dan 1 menit', opts('beep', [['1', 'Hidup', 'bell'], ['0', 'Mati', 'belloff']])) +
+      stRow('Nama peserta', 'Terisi otomatis saat tes', input('pn', 'Nama peserta', store.get('ieltsName', ''), 'text', 'Nama')))}
+    ${card('AI (opsional)',
+      stRow('Pemakaian API', 'Hemat, semua fitur, atau mati', opts('apiMode', [['hemat', 'Hemat otomatis', 'leaf'], ['semua', 'Semua fitur', 'spark'], ['mati', 'Matikan API', 'off']])) +
+      stRow('Nilai otomatis', 'Writing dan Speaking', opts('autoEval', [['1', 'Otomatis', 'bolt'], ['0', 'Tunggu klik', 'hand']])) +
+      stRow('API key', 'Anthropic', /\.github\.io$/i.test(location.hostname) ? '<input id="k" class="st-in" type="password" aria-label="API key Anthropic" disabled placeholder="Dinonaktifkan di versi web publik">' : input('k', 'API key Anthropic', c.key, 'password', 'sk-ant-...')) +
+      stRow('Model', 'Model utama', input('m', 'Model utama', c.model)) +
+      '<p class="st-note">Key hanya disimpan selama tab ini terbuka. Di versi online fitur AI dimatikan. Biaya API ditagih terpisah.</p>')}
+    ${card('Data',
+      stRow('Folder audio', 'Diakhiri garis miring', input('ab', 'Folder induk audio', c.audioRoot)) +
+      stRow('Riwayat tes', 'Hapus semua', `<div class="st-btns">${stBtn('Hapus semua riwayat tes', si('trash'), 'histClearAll()')}</div>`) +
+      stRow('Pengaturan awal', 'Tampilan kembali seperti semula', `<div class="st-btns">${stBtn('Kembalikan tampilan bawaan', si('undo'), 'prefsReset()')}</div>`))}
+  </div>`);
+  if (keep !== null) window.scrollTo(0, keep);
+}
+saveSettings = function () { };
 function histClearAll() { if (confirm('Hapus SEMUA riwayat percobaan? Ini tidak bisa dibatalkan. Ekspor dulu di menu Statistik bila perlu.')) { HIST.set([]); alert('Riwayat dihapus.'); } }
-function prefsReset() { Object.keys(PDEF).forEach(k => { if (!['apiMode', 'autoEval', 'modelLight'].includes(k)) store.del('pref.' + k); }); applyPrefs(); settings(); }
+function prefsReset() { Object.keys(PDEF).forEach(k => { if (!['apiMode', 'autoEval', 'modelLight'].includes(k)) store.del('pref.' + k); }); store.del('pref.bg'); store.del('pref.motion'); applyPrefs(); if (window.bgApply) window.bgApply(); settings(); }
 
-// Menu Tentang (gaya online test)
-const ABOUT = [
-  'Simulator ini lahir dari kegelisahan Prasha saat mulai menyiapkan diri untuk tes IELTS. Kursus dan tes percobaan berbayar tidak murah, sementara ia ingin tetap berlatih serius dan hemat. Maka ia mencoba berlatih sendiri di rumah dan merakit ruang latihan yang terasa seperti tes sungguhan, lengkap dengan soal, audio, pengatur waktu, dan perkiraan nilai.',
-  'Tujuannya sederhana: untuk belajar. Simulator ini membantu Anda membiasakan diri dengan bentuk tes, melihat bagian mana yang masih lemah, dan mengukur kemajuan dari waktu ke waktu. Hasilnya tidak resmi, karena band Listening dan Reading dihitung dari tabel konversi umum dan penilaian Writing serta Speaking oleh AI hanya perkiraan. Untuk skor resmi, tetap ikuti tes di penyelenggara IELTS.',
-  'Dibuat oleh Muhammad Prasha Risfi Silitonga, seorang peneliti dan akademisi.',
-  'Lisensi: MIT. Kode ini bebas dipakai dan diubah dengan mencantumkan hak cipta penulis. Soal latihan resmi IELTS atau Cambridge tidak disertakan.'
-];
+/* ---------- Menu Tentang (gaya online test) ---------- */
+const LINKEDIN = 'https://www.linkedin.com/in/muhammad-prasha-risfi-silitonga-518100128/';
+const ABOUT = {
+  id: ['Prash English Test Simulator adalah alat latihan mandiri untuk persiapan tes IELTS Academic dan General Training buatan ', ', seorang peneliti dan akademisi. Isinya simulasi tes berwaktu, materi belajar, statistik hasil, dan info tes. Soal yang disertakan hanya demo buatan sendiri, dan Anda bisa menambahkan soal sendiri. Nilai yang muncul hanya perkiraan, data latihan tersimpan di browser ini, dan aplikasi ini bukan produk resmi IELTS. Kode berlisensi MIT.'],
+  en: ['Prash English Test Simulator is a self-study practice tool for IELTS Academic and General Training preparation made by ', ', a researcher and academic. It has timed test simulations, study materials, result statistics and test information. Only original demo questions are included, and you can add your own. Scores are estimates, practice data stays in this browser, and this app is not an official IELTS product. The code is MIT licensed.']
+};
+(function () {
+  const s = document.createElement('style');
+  s.textContent = `.ab-card{max-width:820px;margin:0 auto;background:#fff;border:1px solid #DCDFE8;border-radius:16px;padding:24px 30px}
+.ab-card h2{font-family:"Jost","Segoe UI",sans-serif!important;font-weight:600;font-size:30px;margin-bottom:10px}
+.ab-card p{font-weight:400;font-size:17px;line-height:1.9;text-align:justify}
+.ab-card a{color:#004D99;text-decoration:underline;font-family:inherit!important}
+html[data-theme=dark] .ab-card{background:#191C21;border-color:#2E323D;color:#E1E2EA}
+html[data-theme=dark] .ab-card a{color:#A9C7FF}
+@media(max-width:700px){.ab-card{padding:18px}.ab-card p{text-align:left;font-size:15.5px}}`;
+  document.head.appendChild(s);
+})();
 function about() {
   stopTimer(); session = null; setNav('about');
-  show(`<section style="max-width:820px;margin:0 auto;padding:8px 0 24px"><h2 class="font-headline text-headline-md" style="margin:0 0 20px">Tentang Simulasi</h2>${ABOUT.map(t => `<p style="font-size:17px;line-height:1.85;text-align:justify;margin:0 0 20px">${esc(t)}</p>`).join('')}</section>`);
+  const t = ABOUT[window.LANG === 'en' ? 'en' : 'id'];
+  show(`<section id="ab-root" class="ab-card" data-notr><h2>Prash English Test Simulator</h2><p>${t[0]}<a href="${LINKEDIN}" target="_blank" rel="noopener noreferrer">M.Prash</a>${t[1]}</p></section>`);
 }
 
 // Gambar halaman soal: cadangan otomatis + cek berkas

@@ -87,7 +87,36 @@ body.exam-mode #app { max-width: none !important; padding: 0 !important; margin:
   .ex-left, .ex-right { overflow: visible; max-width: none; border-left: 0; padding: 18px; }
   #ex-top { padding: 8px 14px; } #ex-bottom { padding: 8px 14px; }
   .ex-hamtop { display: inline-flex; } .ex-sel { max-width: 200px; padding: 10px 16px; }
-}`;
+}/* mode tes ringkas: header, footer, dan bilah tes diperkecil */
+body.exam-mode header, body.exam-mode header > div { height: 30px !important; }
+body.exam-mode header .brand-np { font-size: 13px; gap: 6px; line-height: 1.2; }
+body.exam-mode header .brand-np img { width: 18px !important; height: 18px !important; }
+body.exam-mode header .logo-mark span { font-size: 13px !important; }
+body.exam-mode header .lang-pick { height: 22px; padding: 0 7px; font-size: 11px; gap: 5px; border-radius: 6px; }
+body.exam-mode header .lang-pick .fl-ic { width: 16px; height: 11px; }
+body.exam-mode header .lang-menu { top: 26px; }
+body.exam-mode header #theme-quick { width: 24px; height: 24px; min-width: 0; min-height: 0; padding: 0; }
+body.exam-mode header #theme-quick svg { width: 15px; height: 15px; }
+body.exam-mode footer, body.exam-mode footer > div { height: 18px; }
+body.exam-mode footer span { font-size: 10.5px !important; line-height: 1; }
+body.exam-mode footer svg { width: 12px; height: 12px; display: block; }
+body.exam-mode footer .contact-ic { padding: 0; min-width: 0; min-height: 0; width: auto; height: auto; }
+body.exam-mode #exam { inset: 30px 0 18px 0; }
+#exam #ex-top { min-height: 46px; padding: 5px 20px; gap: 8px; }
+#exam .ex-sel, #exam .ex-tag { padding: 6px 16px; font-size: 13.5px; }
+#exam .ex-pill { padding: 4px 12px; font-size: 13px; }
+#exam .ex-pill svg { width: 15px; height: 15px; }
+#exam .ex-end { padding: 6px 18px; font-size: 13px; }
+#exam #ex-bottom { min-height: 40px; padding: 4px 20px; gap: 8px; }
+#exam #ex-hint { font-size: 12px; line-height: 1.35; }
+#exam .ex-nav { padding: 4px 14px; font-size: 13px; }
+#exam .ex-left, #exam .ex-right { padding-top: 14px; padding-bottom: 14px; }
+#exam .ex-chat { padding: 10px 20px; overflow-y: auto; }
+#exam .ex-chat > div { flex: 1 1 0; min-height: 0; }
+#exam .ex-chat #chat { min-height: 90px; max-height: none; flex: 1 1 0; }
+#exam .ex-chat #micState:empty { display: none; }
+@media (max-width: 900px) { #exam #ex-top, #exam #ex-bottom { padding-left: 12px; padding-right: 12px; } #exam .ex-left, #exam .ex-right { padding: 14px; } }
+`;
   document.head.appendChild(st);
 })();
 
@@ -305,7 +334,7 @@ function exReview(rec, opt) {
       <button type="button" onclick="rvFilter('all')" class="${btnGhost} !py-gutter-xs !px-gutter-sm">Semua (${res.length - 1})</button>
       <button type="button" onclick="rvFilter('wrong')" class="${btnGhost} !py-gutter-xs !px-gutter-sm">Salah (${res.length - 1 - score})</button>
       <button type="button" onclick="rvFilter('blank')" class="${btnGhost} !py-gutter-xs !px-gutter-sm">Kosong (${blank})</button></div>
-    <p class="font-body text-body-md text-light-on-surface-variant">Kunci jawaban resmi ditampilkan untuk semua soal. Tombol Jelaskan menampilkan pembahasan tersimpan bila tersedia (tersedia untuk soal yang punya pembahasan di explain.js), tanpa API. Untuk paket lain, Jelaskan meminta Claude menerangkan kenapa jawabannya begitu: dengan API key, hasilnya muncul di sini; tanpa API key, prompt disalin untuk ditempel ke chat Claude.</p>
+    <p class="font-body text-body-md text-light-on-surface-variant">Kunci jawaban ditampilkan untuk semua soal. Tombol Jelaskan menampilkan pembahasan tersimpan bila tersedia (tersedia untuk soal yang punya pembahasan di explain.js), tanpa API. Untuk paket lain, Jelaskan meminta Claude menerangkan kenapa jawabannya begitu: dengan API key, hasilnya muncul di sini; tanpa API key, prompt disalin untuk ditempel ke chat Claude.</p>
     ${blocks}${nav}</div>`);
 }
 function rvFilter(m) { document.querySelectorAll('.rv-row').forEach(r => { r.style.display = m === 'all' || (m === 'wrong' && r.dataset.ok === '0') || (m === 'blank' && r.dataset.blank === '1') ? '' : 'none'; }); }

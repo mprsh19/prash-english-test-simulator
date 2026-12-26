@@ -71,10 +71,10 @@ html[data-theme=dark] .text-mono-lg[style*="color:#111827"],html[data-theme=dark
 
 /* ===== Tema: pola titik halus + font Google Sans ===== */
 html body,html button,html input,html textarea,html select,.font-body,.font-headline,.font-label,.font-title{font-family:"Google Sans","Segoe UI",system-ui,sans-serif}
-html[data-theme=dark] body{background-color:#16181b;background-image:radial-gradient(rgba(255,255,255,.24) 1px,transparent 1.5px);background-size:16px 16px;background-attachment:fixed}
-html[data-theme=dark] #exam{background-color:#16181b;background-image:radial-gradient(rgba(255,255,255,.24) 1px,transparent 1.5px);background-size:16px 16px}
-html:not([data-theme=dark]) body{background-image:radial-gradient(rgba(15,23,42,.22) 1px,transparent 1.5px);background-size:16px 16px;background-attachment:fixed}
-html:not([data-theme=dark]) #exam{background-image:radial-gradient(rgba(15,23,42,.22) 1px,transparent 1.5px);background-size:16px 16px}
+html[data-theme=dark] body{background-color:#16181b}
+html[data-theme=dark] #exam{background-color:#16181b}
+html:not([data-theme=dark]) body{}
+html:not([data-theme=dark]) #exam{}
 
 /* Tahap 1: header dan navigasi untuk layar sempit (HP dan tablet) */
 @media (max-width:1023px){

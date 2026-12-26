@@ -78,12 +78,14 @@ test('speaking: script mode asks follow-up questions and ends', async ({ page })
 test('study section opens', async ({ page }) => {
   await open(page);
   await page.evaluate(() => learn());
+  await expect(page.locator('#learn-root')).toContainText('Mulai di sini');
+  await page.getByRole('button', { name: 'Mulai di sini' }).click();
   await expect(page.locator('body')).toContainText('Format tes');
 });
 
 test('english switch translates the new strings', async ({ page }) => {
   await open(page);
-  await page.click('#lang-en');
+  await page.evaluate(() => setLang('en'));
   await page.waitForTimeout(400);
   const text = await page.innerText('body');
   expect(text).toContain('Test Simulation Centre');
@@ -118,6 +120,14 @@ test('localhost: api key from the session is used', async ({ page }) => {
   expect(await page.evaluate(() => cfg().key)).toBe('sk-ant-local-test');
 });
 
+test('test info opens from the home page', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/index.html');
+  await page.getByRole('button', { name: 'Info Tes' }).click();
+  await expect(page.locator('#it-root')).toContainText('British Council');
+  expect(problems).toEqual([]);
+});
+
 test('phone width: no sideways scroll on the home page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page);
@@ -133,5 +143,5 @@ test('github.io host: speaking says AI is off in the online version', async ({ p
   await page.click('#exGo');
   const claude = page.getByRole('button', { name: /Mode Claude API/ });
   await expect(claude).toBeDisabled();
-  await expect(claude).toContainText('Dimatikan di versi online.');
+  await expect(page.locator('.lnch-note')).toContainText('Dimatikan di versi online.');
 });

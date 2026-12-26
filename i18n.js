@@ -3,6 +3,8 @@
    diganti memakai kamus di bawah (kecocokan penuh, pola angka, lalu frasa). Pilihan tersimpan di browser. */
 (function () {
   const EXACT = {
+    'Info Tes': 'Test Info', 'Tes IELTS di Indonesia': 'IELTS tests in Indonesia',
+    'Bahasa': 'Language', 'Indonesia atau Inggris': 'Indonesian or English', 'Terang, gelap, atau ikut sistem': 'Light, dark, or follow system', 'Ukuran tulisan': 'Text size', 'Perkecil': 'Smaller', 'Perbesar': 'Larger', 'Dipakai saat tema gelap': 'Used in dark theme', 'Latar siluet': 'Silhouette backdrop', 'Landmark Inggris dan musimnya': 'British landmarks and the season', 'Gerak latar': 'Backdrop motion', 'Bergerak atau diam': 'Moving or still', 'Sembunyi': 'Hide', 'Bergerak': 'Moving', 'Diam': 'Still', 'Layar penuh': 'Full screen', 'Agar fokus saat tes': 'To stay focused during a test', 'Tes': 'Test', 'Saat sisa 5 menit dan 1 menit': 'At 5 minutes and 1 minute left', 'Terisi otomatis saat tes': 'Filled in automatically', 'AI (opsional)': 'AI (optional)', 'Pemakaian API': 'API usage', 'Hemat, semua fitur, atau mati': 'Saver, all features, or off', 'Nilai otomatis': 'Auto grading', 'Writing dan Speaking': 'Writing and Speaking', 'Key hanya disimpan di browser ini.': 'The key is stored only in this browser.', 'Jangan bagikan file yang berisi key.': 'Do not share files that contain the key.', 'Biaya API ditagih terpisah.': 'API costs are billed separately.', 'Key hanya disimpan di browser ini. Jangan bagikan file yang berisi key. Biaya API ditagih terpisah.': 'The key is stored only in this browser. Do not share files that contain the key. API costs are billed separately.', 'Folder audio': 'Audio folder', 'Diakhiri garis miring': 'End with a slash', 'Folder induk audio': 'Audio root folder', 'Riwayat tes': 'Test history', 'Hapus semua': 'Delete all', 'Pengaturan awal': 'Default settings', 'Tampilan kembali seperti semula': 'Restore the original look',
     'Menu utama': 'Main menu', 'Buka simulator': 'Open simulator', 'Mulai belajar': 'Start learning',
     'Kembali': 'Back', 'Hapus progres': 'Delete progress', 
     'Geser untuk ubah lebar': 'Drag to resize width', 'Geser untuk ubah tinggi': 'Drag to resize height', 'Lebar daftar soal': 'Question list width', 'Lebar panel soal dan jawaban': 'Question and answer panel width', 'Tinggi bar atas': 'Top bar height', 'Tinggi bar bawah': 'Bottom bar height',
@@ -16,7 +18,8 @@
     'Musik latar santai (tanpa internet)': 'Relaxing background music (offline)',
     'Buka pemutar musik': 'Open music player', 'Navigasi utama': 'Main navigation', 'Lewati ke isi halaman': 'Skip to page content', 'Pemutar musik': 'Music player',
     'Tempel link playlist/album/lagu Spotify': 'Paste a Spotify playlist/album/track link', 'Nama (opsional)': 'Name (optional)',
-    'Pusat Simulasi Tes': 'Test Simulation Centre', 'Jalur: Academic': 'Track: Academic', 'Jalur: General Training': 'Track: General Training',
+    'Audio lengkap saja': 'Complete audio only', 'Audio kurang': 'Audio missing', 'Mode skrip': 'Script mode', 'Perlu API key': 'API key needed',
+    'Pusat Simulasi Tes': 'Test Simulation Centre', 'Belajar': 'Learn', 'Simulator Tes': 'Test Simulator', 'Jalur: Academic': 'Track: Academic', 'Jalur: General Training': 'Track: General Training',
     'Simulasi penuh': 'Full simulation', 'Mulai simulasi penuh': 'Start full simulation', 'Ikut simulasi penuh': 'Include in full simulation',
     'Mulai': 'Start', 'Modul simulasi': 'Simulation modules', 'Jalur tes': 'Test track',
     'Simulasi tes lengkap, soal diacak dari beberapa set': 'Complete test simulation, questions shuffled from several sets',

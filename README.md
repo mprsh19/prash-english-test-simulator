@@ -21,6 +21,8 @@ I started preparing for an English test and found that paid courses and mock tes
 - Automatic answer checking and a band estimate for Listening and Reading, with review and saved explanations.
 - Writing and Speaking: editor with word count and timer, plus optional AI marking and a text-chat Speaking practice (needs your own Claude API key, see below).
 - Study notes with mini quizzes, history and statistics, light and dark theme, resizable panels, Indonesian and English interface.
+- Test Info page: IELTS test types, fees, dates, venues and official websites in Indonesia. The data is typed into `infotes.js` with the date it was checked, it does not update by itself, so confirm on the organiser's website before you pay.
+- A faint moving background of United Kingdom landmarks that follows the British season. It hides during tests and can be turned off in Settings.
 
 | Test hub | Reading paper | Result and review |
 |---|---|---|
@@ -70,7 +72,7 @@ Written in plain HTML, CSS and JavaScript, with no framework. I designed the too
 
 ## Legal
 
-Licensed under the MIT License, see `LICENSE`. Third party material is listed in `THIRD PARTY.md`.
+The code is licensed under the MIT License, see `LICENSE`. The background silhouettes in `latar.js` are derived from Wikimedia Commons photos and keep the licences of those photos (several are CC BY-SA), see `PHOTO CREDITS.md`. Other third party material is listed in `THIRD PARTY.md`.
 
 ---
 
@@ -83,6 +85,8 @@ Versi online: https://mprsh19.github.io/prash-english-test-simulator/
 **Kenapa dibuat.** Saya mulai menyiapkan diri untuk tes bahasa Inggris, dan kursus serta tes percobaan berbayar ternyata tidak murah. Jadi saya membuat ruang latihan sendiri yang terasa seperti tes asli: modul dengan timer, lembar jawaban di samping bacaan, dan umpan balik yang jujur.
 
 **Isi.** Hanya tes demo buatan sendiri (Listening 12 soal, Reading 10 soal, satu paket Writing, satu paket Speaking). Band pada tes demo hanya ilustrasi karena soalnya sedikit.
+
+**Info Tes.** Jenis tes, biaya, jadwal, lokasi, dan situs resmi IELTS di Indonesia. Datanya tidak diperbarui otomatis, jadi cek situs penyelenggara sebelum membayar.
 
 **Soal sendiri.** Salin `data.local.example.js` menjadi `data.local.js` (langkah lengkap di bagian "Add your own questions") dan jangan unggah materi berhak cipta.
 
