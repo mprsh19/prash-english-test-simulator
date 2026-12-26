@@ -8,7 +8,7 @@ Live version: https://mprsh19.github.io/prash-english-test-simulator/
 
 This is an independent self-study project. It is **not** an official product of, and is not affiliated with, IELTS, the British Council, IDP: IELTS Australia, or Cambridge University Press and Assessment. "IELTS" is a trademark of its owners and is used here only to say which test the tool helps you prepare for.
 
-![Home page](docs/01-beranda.png)
+![How to use the simulator](docs/preview-en.gif)
 
 ## Why this exists
 
@@ -24,9 +24,9 @@ I started preparing for an English test and found that paid courses and mock tes
 - Test Info page: IELTS test types, fees, dates, venues and official websites in Indonesia. The data is typed into `infotes.js` with the date it was checked, it does not update by itself, so confirm on the organiser's website before you pay.
 - A faint moving background of United Kingdom landmarks that follows the British season. It hides during tests and can be turned off in Settings.
 
-| Test hub | Reading paper | Result and review |
-|---|---|---|
-| ![Hub](docs/02-pusat-simulasi.png) | ![Reading](docs/03-reading.png) | ![Result](docs/04-hasil.png) |
+| Reading paper | Result and review |
+|---|---|
+| ![Reading](docs/03-reading.png) | ![Result](docs/04-hasil.png) |
 
 It also works on a phone:
 
@@ -81,6 +81,8 @@ The code is licensed under the MIT License, see `LICENSE`. The background silhou
 Simulator latihan tes bahasa Inggris, misalnya IELTS, yang jalan di browser tanpa server, tanpa akun, dan tanpa proses build. Ini proyek belajar mandiri dan **bukan** produk resmi atau berafiliasi dengan IELTS, British Council, IDP, maupun Cambridge. Kata "IELTS" hanya dipakai untuk menyebut tes yang dilatih.
 
 Versi online: https://mprsh19.github.io/prash-english-test-simulator/
+
+![Cara pakai simulator](docs/preview-id.gif)
 
 **Kenapa dibuat.** Saya mulai menyiapkan diri untuk tes bahasa Inggris, dan kursus serta tes percobaan berbayar ternyata tidak murah. Jadi saya membuat ruang latihan sendiri yang terasa seperti tes asli: modul dengan timer, lembar jawaban di samping bacaan, dan umpan balik yang jujur.
 
